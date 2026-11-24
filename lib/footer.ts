@@ -14,20 +14,12 @@ export const footerGroups = [
     title: "The HS by Saman world",
     links: [
       { label: "Our story", href: "/pages/our-story" },
-      { label: "Lookbooks", href: "/pages/lookbooks" },
-      { label: "The botanical edit", href: "/pages/the-botanical-edit" },
-      { label: "Everyday ease", href: "/pages/everyday-ease" },
-      { label: "Accessories", href: "/collections/accessories" },
     ],
   },
   {
     title: "A little help",
     links: [
       { label: "Contact us", href: "/pages/contact" },
-      { label: "Shipping information", href: "/pages/shipping" },
-      { label: "Returns & exchanges", href: "/pages/returns" },
-      { label: "Scarf care guide", href: "/pages/care-guide" },
-      { label: "Your account", href: "/account" },
     ],
   },
 ];

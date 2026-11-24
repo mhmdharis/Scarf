@@ -12,17 +12,15 @@ Coupon codes are created and managed in **WooCommerce → Marketing → Coupons*
 
 The storefront never calls WooCommerce to list products. MongoDB mode does not fall back to fixtures on errors. Price/stock shown on the site are snapshots; WooCommerce validates current availability and charges when adding and checking out. Only MongoDB-resolved product/variation IDs are accepted, never client-supplied prices.
 
-## Current status
+## Hosted store and development
 
-As of 9 September 2026:
+Manage inventory and orders in the [hosted WordPress dashboard](https://chocolate-goldfish-879617.hostingersite.com/wp-admin/). Set the hosted WooCommerce URL and MongoDB connection in ignored `.env.local`, then run `npm run dev` and open `http://localhost:3000`. The retired Docker storefront and its polling runner are outside the launch flow.
 
-- Vercel's existing `scarf` project has a connected MongoDB Atlas resource named `scarf-catalog`, shown as **Free Plan**. `MONGODB_URI` is configured for all environments. Database connectivity and catalog writes were verified through the protected preview flow.
-- WooCommerce 11.1.0 is installed at `https://chocolate-goldfish-879617.hostingersite.com`, using PKR. A read-only catalog API credential has been saved as private Vercel secrets for Production and Preview. Development credentials and remaining integration configuration are pending. An older read-only key was already present and was not revoked.
-- Product content is owned by WooCommerce and copied into MongoDB by sync. No product rows or demo catalog are shipped in the application source. The live check on 9 September 2026 matched all six published WooCommerce products (five in stock, one sold out) on the MongoDB-backed collection page.
-- The local project is linked to the existing Vercel project. A bulk development environment pull was blocked by security review because it exports all development secrets. Do not bypass that restriction; obtain explicit approval before exporting them to ignored `.env.local`.
-- The protected preview flow was verified again on 9 September 2026: WooCommerce product IDs 19, 20, 21, 22, 25 and 26 synchronized to MongoDB and all six names rendered on the protected collection page. Git branch `codex/woocommerce-mongo-flow` contains an older pushed revision; the current local changes are intentionally unpushed pending owner approval.
-- Checkout is implemented natively in Next.js. It does not depend on the legacy cart-handoff endpoint or a checkout bridge secret.
-- The GitHub pull request still needs to be created from the pushed branch because the available browser session is not signed in to GitHub. The compare URL is `https://github.com/AliAyoubPaya/Scarf/compare/master...codex/woocommerce-mongo-flow?expand=1`.
+The former local WordPress database, media and test orders remain in Docker volumes. Use `docker compose -f compose.local.yml up -d` only if you need to retrieve that development data. The regular storefront uses the hosted catalog.
+
+On 24 November 2026 the hosted WooCommerce catalog and the configured MongoDB catalog both returned the same nine product IDs, including Olive Dubbed Mist Modal Hijab (#42). The public WooCommerce cart endpoint reported PKR and Cash on Delivery. This catalog match does not establish how the latest change was synchronized. Verify automatic webhook deliveries to the final HTTPS storefront before launch.
+
+Native checkout uses the WooCommerce Store API with `WOO_CHECKOUT_ENABLED=true`. Its readiness check does not use the legacy `WOO_CHECKOUT_SECRET`. The existing WordPress helper can still be used to edit product colour groups.
 
 ## MongoDB through Vercel
 
@@ -43,7 +41,7 @@ node --env-file=.env.local scripts/check-mongodb.mjs
 ## WooCommerce connection
 
 1. Use HTTPS, WooCommerce 10.7+ and store currency PKR. Configure products as simple or variable; external/grouped/private/hidden products are intentionally excluded. Create explicit variation combinations rather than “Any colour/size” wildcard variations. Each colour must be a separate parent product with its own slug, gallery, price and stock. Sizes may be variations inside that colour product. A size without an image inherits that same-colour parent gallery; products without photos use a labelled placeholder. Multi-colour parents are rejected with an actionable sync error, not silently split into fabricated product IDs.
-2. Fill the private values in `.env.example`: URL, REST API credentials, webhook secret and sync secret. Use different random secrets of at least 32 characters. The REST key needs read access to products, variations and the store's currency setting. Set exact image CDN hostnames in `WOOCOMMERCE_IMAGE_HOSTS` and rebuild.
+2. Use `.env.example` as the list of required variables. Set private values in ignored `.env.local` or Vercel environment settings. Use different random webhook and sync secrets of at least 32 characters. The REST key needs read access to products, variations and the store's currency setting. Set exact image CDN hostnames in `WOOCOMMERCE_IMAGE_HOSTS` and rebuild.
 3. Enable at least one WooCommerce payment method that supports the Store API. Cash on Delivery and direct bank transfer work without collecting card data in Next.js. Card gateways still require their normal WooCommerce gateway extension and gateway-specific tokenization; raw card numbers must never be sent to this application.
 4. Run a protected initial sync: `POST /api/catalog/sync`, header `x-catalog-sync-secret: <CATALOG_SYNC_SECRET>`, JSON `{ "page": 1 }`. A dedicated header avoids collisions with Vercel deployment authentication. Follow each returned `nextPage` until null. Batches are small to fit serverless limits; individual products with many variations may require a longer worker execution window. For targeted repair use `{ "productId": 123 }`. Repeating a product sync replaces the snapshot safely.
 5. Add WooCommerce webhooks for product created/updated/deleted (and restored if configured), pointing to `https://YOUR-STOREFRONT/api/woocommerce/webhook`, using `WOOCOMMERCE_WEBHOOK_SECRET`. Invalid signatures are rejected. Canonical parent data is re-fetched before storing, preventing stale payload replay. Configure parent update delivery for variation-only and stock changes. A Woo deletion marks the Mongo record `deletion-pending` and preserves its catalog snapshot on the website. Removal requires an authenticated admin call to `POST /api/catalog/sync` with `{ "productId": 123, "approveRemoval": true }`; approval archives the last snapshot and removes it from storefront reads without physically deleting the Mongo document.
@@ -63,7 +61,7 @@ node --env-file=.env.local scripts/check-mongodb.mjs
 - A title, description, short description, price, stock state, category/tag assignment, colour attribute, colour-group metadata, gallery image URL or image alt-text change appears after that product is synchronized.
 - Upload a replacement image as new WordPress media and assign its new URL. Replacing the binary behind the same URL can remain stale in browser/CDN image caches.
 - A deleted WooCommerce product remains in MongoDB and on the storefront with `deletion-pending` status until an admin explicitly approves its removal. Draft/private/hidden products still stop appearing after sync because those are reversible publishing changes. Approved removals retain `lastCatalog` for audit instead of deleting the MongoDB document. Changing `_hs_color_group` changes which separate colour products appear together as swatches.
-- WooCommerce webhooks are not yet registered against production because the new route is only on the preview branch. Until the PR is merged and a stable production deployment exists, run the protected sync manually after WordPress edits. Configure and verify product created/updated/deleted webhooks immediately after production deployment.
+- Run the protected sync manually if a webhook is unavailable. After setting the stable storefront domain, confirm signed webhook deliveries in WooCommerce and verify a product edit on the storefront.
 - WooCommerce long description is shown on the product page after sync; short description is used when the long description is empty.
 
 ## Cart and checkout boundaries

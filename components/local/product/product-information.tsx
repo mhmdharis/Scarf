@@ -26,6 +26,9 @@ type Props = {
   colors: CollectionProduct[]
   ready: boolean
 }
+
+type DetailSection = 'details' | 'care' | 'delivery'
+
 export function ProductInformation ({ product, variant, colors, ready }: Props) {
   const router = useRouter()
   const [quantity, setQuantity] = useState(1)
@@ -34,10 +37,15 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
   const confirmedSelection = useRef<string | null>(null)
   const [notice, setNotice] = useState('')
   const [added, setAdded] = useState(false)
+  const [openDetail, setOpenDetail] = useState<DetailSection | null>('details')
   const soldOut = variant.stockStatus === 'sold-out'
   const canBuy =
     ready && product.commerce?.synced && variant.purchasable && !soldOut
   const price = 'Rs. ' + variant.price.toLocaleString('en-PK')
+
+  function toggleDetail (section: DetailSection) {
+    setOpenDetail(current => (current === section ? null : section))
+  }
 
   async function purchase (buyNow = false) {
     if (!canBuy || busy.current) return
@@ -248,9 +256,9 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
           </Link>
         </p>
       </div>
-      <div className='mt-6 divide-y divide-[#e6e0d6] border-y border-[#e6e0d6] [&_summary]:flex [&_summary]:min-h-14 [&_summary]:cursor-pointer [&_summary]:list-none [&_summary]:items-center [&_summary]:justify-between [&_summary]:gap-3 [&_summary]:font-heading [&_summary]:text-sm [&_summary::-webkit-details-marker]:hidden [&_summary_svg]:size-4 [&_details[open]_summary_svg]:rotate-180 [&_details>div]:pb-5 [&_details>div]:text-sm [&_details>div]:leading-6 [&_details>div]:text-[#71695d]'>
-        <details open>
-          <summary>
+      <div data-product-accordion className='mt-6 divide-y divide-[#e6e0d6] border-y border-[#e6e0d6] [overflow-anchor:none] md:min-h-[21rem] [&_summary]:flex [&_summary]:min-h-14 [&_summary]:cursor-pointer [&_summary]:list-none [&_summary]:items-center [&_summary]:justify-between [&_summary]:gap-3 [&_summary]:font-heading [&_summary]:text-sm [&_summary::-webkit-details-marker]:hidden [&_summary_svg]:size-4 [&_details[open]_summary_svg]:rotate-180 [&_details>div]:pb-5 [&_details>div]:text-sm [&_details>div]:leading-6 [&_details>div]:text-[#71695d]'>
+        <details open={openDetail === 'details'}>
+          <summary onClick={event => { event.preventDefault(); toggleDetail('details') }}>
             The finer details
             <ChevronDown />
           </summary>
@@ -270,8 +278,8 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
             </p>
           </div>
         </details>
-        <details>
-          <summary>
+        <details open={openDetail === 'care'}>
+          <summary onClick={event => { event.preventDefault(); toggleDetail('care') }}>
             Care for your scarf
             <ChevronDown />
           </summary>
@@ -281,8 +289,8 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
             cleaning.
           </div>
         </details>
-        <details>
-          <summary>
+        <details open={openDetail === 'delivery'}>
+          <summary onClick={event => { event.preventDefault(); toggleDetail('delivery') }}>
             Delivery &amp; exchanges
             <ChevronDown />
           </summary>

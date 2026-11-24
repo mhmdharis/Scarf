@@ -19,7 +19,12 @@ export function plainText(value: string) {
   return value.replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/&#0*39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").trim();
 }
 function images(entries: WooImage[], name: string): CatalogProduct["images"] {
-  return entries.filter((image) => { try { return new URL(image.src).protocol === "https:"; } catch { return false; } })
+  return entries.filter((image) => {
+    try {
+      const url = new URL(image.src);
+      return url.protocol === "https:" && !url.username && !url.password;
+    } catch { return false; }
+  })
     .map((image) => ({ src: image.src, alt: plainText(image.alt || name) }));
 }
 export const isColorAttribute = (name: string) => /^(pa[_-])?(colou?r|shade)$/i.test(name);

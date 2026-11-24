@@ -17,8 +17,10 @@ async function wooRead(path: string) {
   const key = process.env.WOOCOMMERCE_CONSUMER_KEY;
   const secret = process.env.WOOCOMMERCE_CONSUMER_SECRET;
   if (!key || !secret) throw new Error("WooCommerce sync credentials are missing.");
+  const endpoint = new URL(`${wooBaseUrl()}/wp-json/wc/v3/${path}`);
+  const headers = { Authorization: `Basic ${Buffer.from(`${key}:${secret}`).toString("base64")}` };
   try {
-    return await fetch(`${wooBaseUrl()}/wp-json/wc/v3/${path}`, { headers: { Authorization: `Basic ${Buffer.from(`${key}:${secret}`).toString("base64")}` }, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15000) });
+    return await fetch(endpoint, { headers, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15000) });
   } catch {
     throw new Error("WooCommerce request failed.");
   }

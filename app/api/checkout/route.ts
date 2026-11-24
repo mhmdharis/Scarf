@@ -64,9 +64,9 @@ export async function POST(request: Request) {
     let redirectUrl: string | null = `/order-confirmation/${orderId}`;
     if (rawRedirect) {
       const target = new URL(rawRedirect, wooBaseUrl());
-      if (target.protocol !== "https:") throw new Error("Unsafe payment redirect");
       const wooOrigin = new URL(wooBaseUrl()).origin;
       const isWooReceipt = target.origin === wooOrigin && /\/checkout\/order-received\//.test(target.pathname);
+      if (target.protocol !== "https:") throw new Error("Unsafe payment redirect");
       if (!isWooReceipt) redirectUrl = target.href;
     }
     return json({ orderId, orderNumber, status: clean(result.status, 40), redirectUrl });

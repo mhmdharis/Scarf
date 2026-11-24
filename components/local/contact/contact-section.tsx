@@ -5,6 +5,7 @@ import { InstagramIcon } from "@hugeicons/core-free-icons";
 import { ContactForm } from "@/components/local/contact/contact-form";
 import { SiteContainer } from "@/components/local/site-container";
 import { footerSocials } from "@/lib/footer";
+import { getContactFormId } from "@/lib/contact";
 
 export function ContactSection({ email }: { email: string | null }) {
   return (
@@ -24,7 +25,7 @@ export function ContactSection({ email }: { email: string | null }) {
             <p className="mt-2 text-sm leading-relaxed text-[#71695d]">For order enquiries, include your order number. For styling advice, tell us the occasion and colours you love. Please don’t share passwords or payment details.</p>
           </div>
         </div>
-        <ContactForm email={email} />
+        <ContactForm email={email} direct={Boolean(getContactFormId())} />
       </SiteContainer>
     </section>
   );

@@ -6,6 +6,6 @@ export function wooBaseUrl() {
   return url.href.replace(/\/$/, "");
 }
 export function commerceReady() {
-  if (process.env.WOO_CHECKOUT_ENABLED !== "true" || !process.env.MONGODB_URI || !process.env.WOO_CHECKOUT_SECRET) return false;
-  try { wooBaseUrl(); return process.env.WOO_CHECKOUT_SECRET.length >= 32; } catch { return false; }
+  if (process.env.WOO_CHECKOUT_ENABLED !== "true" || !process.env.MONGODB_URI) return false;
+  try { wooBaseUrl(); return true; } catch { return false; }
 }

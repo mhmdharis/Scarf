@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { ChevronDown, Menu, Search, UserRound, X } from "lucide-react";
+import { ChevronDown, Menu, Search, X } from "lucide-react";
 import { CartBagLink } from "@/components/local/cart/cart-bag-link";
 import { useCallback, useEffect, useState } from "react";
 
@@ -91,11 +90,6 @@ export function SiteHeader() {
             >
               {searchOpen ? <X aria-hidden="true" className="size-[1.15rem]" strokeWidth={1.45} /> : <Search aria-hidden="true" className="size-[1.15rem]" strokeWidth={1.45} />}
             </button>
-          </span>
-          <span className="hidden lg:block">
-            <Link href="/account" className={iconButtonClass} aria-label="Account">
-              <UserRound aria-hidden="true" className="size-[1.18rem]" strokeWidth={1.4} />
-            </Link>
           </span>
           <CartBagLink className={iconButtonClass} />
         </div>

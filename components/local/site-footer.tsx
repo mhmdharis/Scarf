@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { ArrowUpRight, MessageCircle, MapPin } from "lucide-react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { InstagramIcon, TiktokIcon } from "@hugeicons/core-free-icons";
@@ -41,10 +40,6 @@ export function SiteFooter() {
         <div className="flex flex-col gap-5 border-t border-[#e2dbd2] py-6 text-xs leading-relaxed text-[#827466] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} HS by Saman. All rights reserved.</p>
           <p className="flex items-center gap-2"><MapPin aria-hidden="true" className="size-3.5" strokeWidth={1.5} />Pakistan · PKR</p>
-          <nav aria-label="Footer legal" className="flex flex-wrap gap-x-5 gap-y-2 [&_a]:inline-flex [&_a]:min-h-9 [&_a]:items-center [&_a:hover]:underline [&_a:hover]:underline-offset-4">
-            <Link href="/pages/privacy-policy">Privacy policy</Link>
-            <Link href="/pages/terms-of-service">Terms of service</Link>
-          </nav>
         </div>
       </SiteContainer>
     </footer>

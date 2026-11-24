@@ -1,0 +1,45 @@
+# Recovery only. The storefront uses hosted WooCommerce and Atlas.
+name: scarf-local
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: scarf-local-db
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - wordpress-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  wordpress:
+    image: wordpress:php8.3-apache
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8085:80"
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: scarf-local-db
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_ENVIRONMENT_TYPE', 'local');
+        define('WP_HOME', 'http://127.0.0.1:8085');
+        define('WP_SITEURL', 'http://127.0.0.1:8085');
+    volumes:
+      - wordpress-files:/var/www/html
+  mongo:
+    image: mongo:8
+    ports:
+      - "127.0.0.1:27028:27017"
+    volumes:
+      - catalog:/data/db
+volumes:
+  wordpress-db:
+  wordpress-files:
+  catalog:

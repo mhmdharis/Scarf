@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronDown, ChevronLeft, ChevronRight, Search, UserRound, X } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { navigationMenus, primaryNavigation, type NavigationMenu } from "@/lib/navigation";
@@ -122,11 +122,6 @@ export function MobileNavigation({ onClose }: MobileNavigationProps) {
                   ))}
                 </ul>
               </nav>
-              <div className="mt-2 border-t border-[#e7e4de] px-5 py-4">
-                <Link href="/account" onClick={onClose} className="flex min-h-11 items-center gap-3 font-paragraph text-sm text-[#4e4b45]">
-                  <UserRound aria-hidden="true" className="size-[1.1rem]" strokeWidth={1.4} />Sign in or create an account
-                </Link>
-              </div>
             </div>
           )}
         </div>

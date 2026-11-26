@@ -22,10 +22,10 @@ export function BrandLogo({ variant = "header" }: BrandLogoProps) {
       )}
     >
       <Image
-        src={isFooter ? "/images/logo-transparent.png" : "/images/logo-bg-white.png"}
+        src={isFooter ? "/images/logo-transparent.webp" : "/images/logo-bg-white.webp"}
         alt=""
         fill
-        sizes={isFooter ? "(min-width: 640px) 240px, 216px" : "(min-width: 1024px) 168px, (min-width: 352px) 144px, 132px"}
+        unoptimized
         preload={!isFooter}
         className="scale-[1.11] object-contain"
       />

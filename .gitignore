@@ -44,3 +44,5 @@ next-env.d.ts
 
 # Local MySQL data
 /.mysql-local/
+
+/config.bat

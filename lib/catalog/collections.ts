@@ -8,7 +8,8 @@ export const shades = [
   { name: "Brown", hex: "#896951" }, { name: "Black", hex: "#282724" },
   { name: "Printed", hex: "#b77b61" },
 ] as const;
-export type CollectionProduct = CatalogProduct & { fabric: Fabric; shade: string; taxonomySlugs?: string[]; onSale?: boolean };
+export type CollectionProduct = CatalogProduct & { fabric: Fabric; shade: string; taxonomySlugs?: string[]; categoryIds?: number[]; onSale?: boolean };
+export type CatalogCategory = { id: number; slug: string; name: string; description: string };
 export type Collection = {
   slug: string; title: string; description: string; fabric?: Fabric; tab?: ProductTabId; shade?: string;
   taxonomy?: string[]; saleOnly?: boolean; emptyMessage?: string;

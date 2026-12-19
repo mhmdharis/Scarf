@@ -1,7 +1,8 @@
 import "server-only";
-import { approveCatalogProductRemoval, requestCatalogProductRemoval, saveCatalogProduct } from "@/lib/db/catalog";
+import { approveCatalogProductRemoval, requestCatalogProductRemoval, saveCatalogCategories, saveCatalogProduct } from "@/lib/db/catalog";
 import { wooBaseUrl } from "@/lib/commerce/config";
-import { normalizeProduct, type WooProduct, type WooVariation } from "@/lib/commerce/normalize-product";
+import type { CatalogCategory } from "@/lib/catalog/collections";
+import { normalizeProduct, plainText, type WooProduct, type WooVariation } from "@/lib/commerce/normalize-product";
 
 async function wooRead(path: string) {
   const key = process.env.WOOCOMMERCE_CONSUMER_KEY;
@@ -70,4 +71,37 @@ export async function syncPage(page: number) {
   const results = [];
   for (const product of products) results.push(await syncProduct(product.id));
   return { results, nextPage: page < Number(response.headers.get("X-WP-TotalPages") || 1) ? page + 1 : null };
+}
+
+export async function syncCategories() {
+  const fetchedAt = new Date();
+  const categories = new Map<number, CatalogCategory>();
+  let page = 1;
+  let totalPages = 1;
+  do {
+    const response = await wooRead(`products/categories?per_page=100&page=${page}&hide_empty=false&orderby=id&order=asc`);
+    if (!response.ok) throw new Error(`WooCommerce category sync failed (HTTP ${response.status}).`);
+    const batch = await response.json() as CatalogCategory[];
+    totalPages = Number(response.headers.get("X-WP-TotalPages"));
+    if (!Array.isArray(batch) || !Number.isSafeInteger(totalPages) || totalPages < 0 || (!totalPages && batch.length)) {
+      throw new Error("WooCommerce category pagination is invalid.");
+    }
+    for (const entry of batch) {
+      if (!Number.isSafeInteger(entry.id) || entry.id < 1 || typeof entry.slug !== "string" ||
+          typeof entry.name !== "string" || typeof entry.description !== "string") {
+        throw new Error("WooCommerce returned invalid category data.");
+      }
+      const slug = decodeURIComponent(entry.slug);
+      if (!slug || /[/?#\\\s]/.test(slug)) throw new Error("WooCommerce returned an invalid category slug.");
+      categories.set(entry.id, { id: entry.id, slug, name: plainText(entry.name), description: plainText(entry.description) });
+    }
+    page++;
+  } while (page <= totalPages);
+
+  try {
+    await saveCatalogCategories([...categories.values()], fetchedAt);
+  } catch {
+    throw new Error("MySQL category snapshot write failed.");
+  }
+  return { categories: categories.size };
 }

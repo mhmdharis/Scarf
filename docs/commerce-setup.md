@@ -40,6 +40,18 @@ A local MySQL instance can use port 3308 to coexist with a WordPress database on
 6. Fabric classification uses category/tag slugs `modal`, `chiffon`, `silk`, `satin`, `jersey`, `georgette`; unmatched products are `Other`. Homepage tab assignment uses `new-in`, `best-sellers`, `occasion` slugs. Extend taxonomy intentionally for the actual store rather than guessing material from names.
 7. Verify the Store API returns the enabled gateway under `payment_methods`, then complete a staging order through `/checkout`.
 
+## Automatic WooCommerce category sync
+
+Run the MySQL setup script before deploying the storefront so the category snapshot table exists. In **WooCommerce → Settings → Advanced → Webhooks**, keep the Product created and Product updated webhooks active. Add three active **Action** webhooks with these action events:
+
+- `created_product_cat`
+- `edited_product_cat`
+- `delete_product_cat`
+
+Use the same delivery URL `https://YOUR-STOREFRONT/api/woocommerce/webhook` and the same `WOOCOMMERCE_WEBHOOK_SECRET` as the product webhooks. Select a current WooCommerce REST API version. Each event refreshes the complete WooCommerce category list in MySQL, including empty categories. A failed read leaves the previous snapshot in place.
+
+To import existing categories, send `{ "categories": true }` to the protected catalog sync endpoint. Run the existing paginated product sync as well to populate WooCommerce category IDs for products imported before this change. The storefront lists categories in the collections navigation. Published products assigned to a category appear on its collection page. Existing collection URLs stay available when a WooCommerce category has the same slug.
+
 ## Separate colour products
 
 - Set one `Color` (or `pa_color` / `Colour` / `Shade`) attribute value per WooCommerce parent.

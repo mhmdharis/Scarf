@@ -2,10 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { SiteContainer } from "@/components/local/site-container";
-import { collectionLinks, type Collection } from "@/lib/catalog/collections";
+import type { Collection } from "@/lib/catalog/collections";
 
-export function CollectionHero({ collection }: { collection: Collection }) {
-  const label = collectionLinks.find((link) => link.slug === collection.slug)?.label ?? collection.slug.replaceAll("-", " ");
+export function CollectionHero({ collection, links }: { collection: Collection; links: { slug: string; label: string }[] }) {
+  const label = links.find((link) => link.slug === collection.slug)?.label ?? collection.slug.replaceAll("-", " ");
   return (
     <section aria-labelledby="collection-title" className="border-b border-brand-gold-line/60 bg-[#f4f0e8]">
       <SiteContainer width="full">
@@ -19,7 +19,7 @@ export function CollectionHero({ collection }: { collection: Collection }) {
           <div className="relative hidden aspect-[8/5] overflow-hidden rounded-t-[5rem] rounded-b-lg bg-[#e9e0d5] sm:block"><Image src="/images/footer-scarf-still-life.png" alt="A palette of soft blush, ivory and cocoa scarves" fill preload sizes="(min-width: 1024px) 320px, 220px" className="object-cover" /></div>
         </div>
         <nav aria-label="Scarf collections" className="flex gap-6 overflow-x-auto [scrollbar-width:thin] sm:gap-8 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:shrink-0 [&_a]:items-center [&_a]:border-b-2 [&_a]:font-heading [&_a]:text-(length:--site-text-control) [&_a]:font-medium [&_a]:uppercase [&_a]:tracking-[0.08em]">
-          {collectionLinks.map(({ slug, label }) => <Link key={slug} href={`/collections/${slug}`} aria-current={slug === collection.slug ? "page" : undefined} className={slug === collection.slug ? "border-brand-gold-ink text-brand-gold-ink" : "border-transparent text-[#71695d] hover:border-brand-gold-line hover:text-brand-gold-ink"}>{label}</Link>)}
+          {links.map(({ slug, label }) => <Link key={slug} href={`/collections/${encodeURIComponent(slug)}`} aria-current={slug === collection.slug ? "page" : undefined} className={slug === collection.slug ? "border-brand-gold-ink text-brand-gold-ink" : "border-transparent text-[#71695d] hover:border-brand-gold-line hover:text-brand-gold-ink"}>{label}</Link>)}
         </nav>
       </SiteContainer>
     </section>

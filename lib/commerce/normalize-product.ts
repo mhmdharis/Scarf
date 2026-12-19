@@ -7,7 +7,7 @@ export type WooProduct = {
   id: number; name: string; slug: string; type: string; status: string;
   description?: string; short_description?: string;
   catalog_visibility?: string; price: string; stock_status: string; purchasable?: boolean; on_sale?: boolean;
-  images: WooImage[]; attributes: Attribute[]; categories: { slug: string }[];
+  images: WooImage[]; attributes: Attribute[]; categories: { id?: number; slug: string }[];
   tags: { slug: string }[]; date_modified_gmt: string;
   meta_data?: { key: string; value: unknown }[];
 };
@@ -73,11 +73,13 @@ export function normalizeProduct(product: WooProduct, variations: WooVariation[]
   const variants = product.type === "variable" ? variations.filter((v) => v.status === "publish").map(variant) : [variant({ id: product.id, status: product.status, price: product.price, stock_status: product.stock_status, purchasable: product.purchasable, attributes: [{ name: "Color", option: simpleColor }] })];
   if (!variants.length) return null;
   const selected = variants.find((v) => v.purchasable) || variants[0];
-  const slugs = [...(product.categories || []), ...(product.tags || [])].map((c) => c.slug);
+  const categories = product.categories || [];
+  const categoryIds = categories.flatMap(({ id }) => typeof id === "number" && Number.isSafeInteger(id) && id > 0 ? [id] : []);
+  const slugs = [...categories, ...(product.tags || [])].map((c) => c.slug);
   const fabricMap: Record<string, Fabric> = { modal: "Modal", chiffon: "Chiffon", silk: "Silk & satin", satin: "Silk & satin", jersey: "Jersey", georgette: "Georgette" };
   const fabric = slugs.map((slug) => fabricMap[slug]).find(Boolean) || "Other";
   const tabs = (["new-in", "best-sellers", "occasion"] as ProductTabId[]).filter((tab) => slugs.includes(tab));
   const shadeNames: Record<string, string> = { black: "Black", ivory: "Ivory", white: "Ivory", navy: "Blue", blue: "Blue", pink: "Pink", rose: "Pink", green: "Green", sage: "Green", pistachio: "Green", brown: "Brown", cocoa: "Brown", beige: "Brown" };
   const shadeKey = Object.keys(swatchColors).find((shade) => selected.color.toLowerCase().includes(shade));
-  return { id: `woo-${product.id}`, source: { provider: "woocommerce", externalId: product.id }, slug: product.slug, name, description: plainText(product.description || ""), shortDescription: plainText(product.short_description || ""), accordions: accordions.details || accordions.care || accordions.delivery ? accordions : undefined, colorGroup, color: selected.color, price: selected.price, currency: "PKR", images: parentImages.length ? parentImages : selected.images, stockStatus: variants.some((v) => v.purchasable) ? "in-stock" : "sold-out", colorCount: new Set(variants.map((v) => v.color)).size, tabs, fabric, shade: shadeKey ? shadeNames[shadeKey] : "Printed", taxonomySlugs: [...new Set(slugs)], onSale: product.on_sale === true, variants, commerce: { synced: true, purchasable: variants.some((v) => v.purchasable), type: product.type as "simple" | "variable" } };
+  return { id: `woo-${product.id}`, source: { provider: "woocommerce", externalId: product.id }, slug: product.slug, name, description: plainText(product.description || ""), shortDescription: plainText(product.short_description || ""), accordions: accordions.details || accordions.care || accordions.delivery ? accordions : undefined, colorGroup, color: selected.color, price: selected.price, currency: "PKR", images: parentImages.length ? parentImages : selected.images, stockStatus: variants.some((v) => v.purchasable) ? "in-stock" : "sold-out", colorCount: new Set(variants.map((v) => v.color)).size, tabs, fabric, shade: shadeKey ? shadeNames[shadeKey] : "Printed", taxonomySlugs: [...new Set(slugs)], categoryIds, onSale: product.on_sale === true, variants, commerce: { synced: true, purchasable: variants.some((v) => v.purchasable), type: product.type as "simple" | "variable" } };
 }

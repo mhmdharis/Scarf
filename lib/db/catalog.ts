@@ -1,6 +1,6 @@
 import "server-only";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
-import type { CollectionProduct } from "@/lib/catalog/collections";
+import type { CatalogCategory, CollectionProduct } from "@/lib/catalog/collections";
 import { createCatalogPool } from "./mysql-pool.mjs";
 
 const connection = globalThis as typeof globalThis & { scarfCatalogPool?: ReturnType<typeof createCatalogPool> };
@@ -52,4 +52,26 @@ export async function approveCatalogProductRemoval(id: number, removedAt: Date) 
     [removedAt, removedAt, id],
   );
   return { id, removed: result.affectedRows === 1 };
+}
+
+interface CategoryRow extends RowDataPacket {
+  categories: CatalogCategory[];
+}
+
+export async function readCatalogCategories() {
+  const [rows] = await database().execute<CategoryRow[]>(
+    "SELECT categories FROM catalog_categories WHERE snapshot_id = 1",
+  );
+  return rows[0]?.categories ?? [];
+}
+
+export async function saveCatalogCategories(categories: CatalogCategory[], fetchedAt: Date) {
+  await database().execute(
+    `INSERT INTO catalog_categories (snapshot_id, categories, fetched_at)
+     VALUES (1, ?, ?) AS incoming
+     ON DUPLICATE KEY UPDATE
+       categories = IF(catalog_categories.fetched_at <= incoming.fetched_at, incoming.categories, catalog_categories.categories),
+       fetched_at = GREATEST(catalog_categories.fetched_at, incoming.fetched_at)`,
+    [JSON.stringify(categories), fetchedAt],
+  );
 }

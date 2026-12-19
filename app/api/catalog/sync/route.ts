@@ -1,5 +1,5 @@
 import { equalSecret } from "@/lib/commerce/security";
-import { approveProductRemoval, syncPage, syncProduct } from "@/lib/commerce/sync";
+import { approveProductRemoval, syncCategories, syncPage, syncProduct } from "@/lib/commerce/sync";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -16,6 +16,7 @@ export async function POST(request: Request) {
   if (configuredSecret.length < 32 || !equalSecret(request.headers.get("x-catalog-sync-secret") || "", configuredSecret)) return Response.json({ error: "Unauthorized" }, { status: 401 });
   try {
     const body = await request.json();
+    if (body.categories === true) return Response.json(await syncCategories());
     if (body.productId !== undefined) {
       if (!Number.isSafeInteger(body.productId) || body.productId < 1) return Response.json({ error: "Invalid product ID" }, { status: 400 });
       if (body.approveRemoval === true) return Response.json(await approveProductRemoval(body.productId));

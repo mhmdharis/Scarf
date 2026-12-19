@@ -1,18 +1,8 @@
 import "server-only";
-import { database } from "@/lib/db/mongodb";
+import { approveCatalogProductRemoval, requestCatalogProductRemoval, saveCatalogProduct } from "@/lib/db/catalog";
 import { wooBaseUrl } from "@/lib/commerce/config";
 import { normalizeProduct, type WooProduct, type WooVariation } from "@/lib/commerce/normalize-product";
-import type { CollectionProduct } from "@/lib/catalog/collections";
 
-export type StoredProduct = {
-  _id: number;
-  catalog: CollectionProduct | null;
-  lastCatalog?: CollectionProduct;
-  fetchedAt: Date;
-  syncStatus?: "active" | "deletion-pending" | "removed";
-  deletionRequestedAt?: Date;
-  removedAt?: Date;
-};
 async function wooRead(path: string) {
   const key = process.env.WOOCOMMERCE_CONSUMER_KEY;
   const secret = process.env.WOOCOMMERCE_CONSUMER_SECRET;
@@ -33,16 +23,11 @@ async function wooRead(path: string) {
 export async function syncProduct(id: number) {
   const fetchedAt = new Date();
   const response = await wooRead(`products/${id}`);
-  const collection = (await database()).collection<StoredProduct>("products");
   if (response.status === 404) {
     try {
-      const result = await collection.updateOne(
-        { _id: id, $or: [{ fetchedAt: { $lte: fetchedAt } }, { fetchedAt: { $exists: false } }] },
-        [{ $set: { fetchedAt, syncStatus: "deletion-pending", deletionRequestedAt: { $ifNull: ["$deletionRequestedAt", fetchedAt] } } }],
-      );
-      return { id, published: result.matchedCount === 1, deletionPending: result.modifiedCount === 1 };
+      return await requestCatalogProductRemoval(id, fetchedAt);
     } catch {
-      throw new Error("MongoDB deletion request write failed.");
+      throw new Error("MySQL deletion request write failed.");
     }
   }
   if (!response.ok) throw new Error("WooCommerce product sync failed.");
@@ -60,10 +45,9 @@ export async function syncProduct(id: number) {
   }
   const catalog = normalizeProduct(product, variations);
   try {
-    // Atomic snapshot replacement. An earlier/slower fetch cannot overwrite a newer sync.
-    await collection.updateOne({ _id: id }, [{ $replaceWith: { $cond: [{ $lte: [{ $ifNull: ["$fetchedAt", new Date(0)] }, fetchedAt] }, { $literal: { _id: id, catalog, ...(catalog ? { lastCatalog: catalog } : {}), fetchedAt, syncStatus: "active" } }, "$$ROOT"] } }], { upsert: true });
+    await saveCatalogProduct(id, catalog, fetchedAt);
   } catch {
-    throw new Error("MongoDB snapshot write failed.");
+    throw new Error("MySQL snapshot write failed.");
   }
   return { id, published: catalog !== null };
 }
@@ -71,13 +55,9 @@ export async function syncProduct(id: number) {
 export async function approveProductRemoval(id: number) {
   const removedAt = new Date();
   try {
-    const result = await (await database()).collection<StoredProduct>("products").updateOne(
-      { _id: id, syncStatus: "deletion-pending" },
-      [{ $set: { lastCatalog: { $ifNull: ["$catalog", "$lastCatalog"] }, catalog: null, syncStatus: "removed", removedAt, fetchedAt: removedAt } }],
-    );
-    return { id, removed: result.modifiedCount === 1 };
+    return await approveCatalogProductRemoval(id, removedAt);
   } catch {
-    throw new Error("MongoDB removal approval failed.");
+    throw new Error("MySQL removal approval failed.");
   }
 }
 export async function syncPage(page: number) {

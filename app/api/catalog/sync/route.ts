@@ -6,7 +6,7 @@ export const maxDuration = 300;
 function safeSyncMessage(error: unknown) {
   if (!(error instanceof Error)) return "Unknown sync failure.";
   return error.message
-    .replace(/mongodb(?:\+srv)?:\/\/\S+/gi, "[redacted MongoDB URI]")
+    .replace(/mysql:\/\/\S+/gi, "[redacted MySQL URL]")
     .replace(/\b(?:ck|cs)_[A-Za-z0-9]+\b/g, "[redacted WooCommerce credential]")
     .replace(/https?:\/\/\S+/gi, "[redacted remote URL]")
     .slice(0, 240);

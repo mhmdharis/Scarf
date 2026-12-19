@@ -1,4 +1,4 @@
-# Recovery only. The storefront uses hosted WooCommerce and Atlas.
+# Recovery only. The storefront uses hosted WooCommerce and a separate MySQL catalog.
 name: scarf-local
 services:
   db:
@@ -33,13 +33,6 @@ services:
         define('WP_SITEURL', 'http://127.0.0.1:8085');
     volumes:
       - wordpress-files:/var/www/html
-  mongo:
-    image: mongo:8
-    ports:
-      - "127.0.0.1:27028:27017"
-    volumes:
-      - catalog:/data/db
 volumes:
   wordpress-db:
   wordpress-files:
-  catalog:

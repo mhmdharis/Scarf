@@ -1,16 +1,11 @@
 import "server-only";
 
 import { collections, productMatchesCollection, type CollectionProduct } from "@/lib/catalog/collections";
-import { database } from "@/lib/db/mongodb";
-import type { StoredProduct } from "@/lib/commerce/sync";
+import { readCatalog } from "@/lib/db/catalog";
 import { colorProductsFor } from "@/lib/catalog/product-colors";
 
 export async function getCatalogProducts(): Promise<CollectionProduct[]> {
-  const rows = await (await database()).collection<StoredProduct>("products")
-    .find({ catalog: { $ne: null }, syncStatus: { $ne: "removed" } }, { projection: { _id: 0, catalog: 1 } })
-    .sort({ _id: -1 })
-    .toArray();
-  const catalog = rows.flatMap((row) => row.catalog ? [row.catalog] : []);
+  const catalog = await readCatalog();
   return catalog.map((product) => ({ ...product, colorCount: colorProductsFor(product, catalog).length }));
 }
 

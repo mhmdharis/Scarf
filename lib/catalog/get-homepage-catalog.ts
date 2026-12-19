@@ -4,7 +4,7 @@ import { catalogTabs } from "@/lib/catalog/products";
 import { getCatalogProducts } from "@/lib/catalog/get-collection-catalog";
 
 /**
- * Homepage shares the same MongoDB/explicit-preview repository as collection and product pages.
+ * Homepage shares the same MySQL catalog repository as collection and product pages.
  */
 export async function getHomepageCatalog() {
   return {

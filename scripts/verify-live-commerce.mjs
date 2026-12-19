@@ -34,7 +34,7 @@ if (storefront.status !== 0) {
 
 const missing = products.filter((product) => !storefront.stdout.includes(product.name));
 if (missing.length) {
-  console.error(`MongoDB storefront is missing WooCommerce products: ${missing.map((product) => product.id).join(", ")}.`);
+  console.error(`MySQL storefront is missing WooCommerce products: ${missing.map((product) => product.id).join(", ")}.`);
   process.exit(1);
 }
 

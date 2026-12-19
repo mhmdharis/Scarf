@@ -20,11 +20,11 @@ For example, the separate Black, Warm Ivory and Blush Pink products all receive 
 4. Replace the product and gallery images with photographs of that colour.
 5. In **Product data → General**, confirm **Storefront colour group** matches the other products in this family.
 6. Confirm price and inventory, then publish or update.
-7. The WooCommerce webhook copies the updated product to MongoDB and the new circle appears automatically.
+7. The WooCommerce webhook copies the updated product to MySQL and the new circle appears automatically.
 
 ## Remove or move a colour circle
 
-To temporarily hide a colour, set that WooCommerce product to Draft. To remove only its link with this family, clear or change **Storefront colour group** and update the product. To permanently remove it, use the application's deletion approval flow: WordPress deletion only marks the MongoDB snapshot as deletion-pending and does not remove it automatically.
+To temporarily hide a colour, set that WooCommerce product to Draft. To remove only its link with this family, clear or change **Storefront colour group** and update the product. To permanently remove it, use the application's deletion approval flow: WordPress deletion only marks the MySQL snapshot as deletion-pending and does not remove it automatically.
 
 Do not add several colour values to one simple product. The sync rejects that shape because every colour must retain its own URL and image gallery.
 
@@ -32,7 +32,7 @@ Do not add several colour values to one simple product. The sync rejects that sh
 
 With HS Headless Checkout 0.4.0 or newer, open the specific colour product in WordPress and go to **Product data → Storefront accordions**. Edit **The finer details**, **Care for your scarf**, or **Delivery & exchanges**, then click **Update**. An empty field uses the storefront default. Each colour product has its own accordion content and URL.
 
-The product-update webhook fetches the saved fields from WooCommerce and writes them to MongoDB. If the site still shows the default, check the webhook delivery in WooCommerce and confirm the receiving deployment includes accordion support. Use the [protected product sync](commerce-setup.md#woocommerce-connection) with the product ID to refresh an existing snapshot after deployment.
+The product-update webhook fetches the saved fields from WooCommerce and writes them to MySQL. If the site still shows the default, check the webhook delivery in WooCommerce and confirm the receiving deployment includes accordion support. Use the [protected product sync](commerce-setup.md#woocommerce-connection) with the product ID to refresh an existing snapshot after deployment.
 
 ## Checkout
 

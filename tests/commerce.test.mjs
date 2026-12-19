@@ -10,7 +10,7 @@ const variants = [
   { id: 201, status: "publish", price: "2200", stock_status: "instock", attributes: [{ name: "Size", option: "S" }], image: { src: "https://shop.example.com/sage.jpg" } },
   { id: 202, status: "publish", price: "2300", stock_status: "outofstock", attributes: [{ name: "Size", option: "M" }], image: { src: "https://shop.example.com/sage-medium.jpg" } },
 ];
-test("Single-colour MongoDB snapshot preserves size IDs, images, prices and stock", () => {
+test("Single-colour MySQL snapshot preserves size IDs, images, prices and stock", () => {
   const result = normalizeProduct(product, variants);
   assert.equal(result.name, "Everyday & Occasion");
   assert.equal(result.fabric, "Modal");

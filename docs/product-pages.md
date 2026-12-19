@@ -11,11 +11,11 @@
 
 ## Data and checkout
 
-The server-only `getCatalogProducts` repository is shared with collections and the homepage. Explicit modes select local preview, MongoDB preview or MongoDB synced products. See `docs/commerce-setup.md` for provisioning, sync and checkout activation. No product listing is fetched from WooCommerce in the browser.
+The server-only `getCatalogProducts` repository is shared with collections and the homepage. See `docs/commerce-setup.md` for provisioning, sync and checkout activation. No product listing is fetched from WooCommerce in the browser.
 
 No dimensions, fabric composition, shipping commitments, discounts or customer reviews have been invented. These should come from verified catalog/policy data.
 
-Checkout is not connected to a live store yet. Cart/checkout endpoints and the WordPress session bridge are implemented but gated until configured and tested. Preview products cannot be purchased; there are no fake cart successes. Cards without a quick-view handler link to product details. WooCommerce rechecks prices and stock, and exact real variation IDs are resolved server-side from MongoDB.
+Checkout is not connected to a live store yet. Cart/checkout endpoints and the WordPress session bridge are implemented but gated until configured and tested. Preview products cannot be purchased; there are no fake cart successes. Cards without a quick-view handler link to product details. WooCommerce rechecks prices and stock, and exact real variation IDs are resolved server-side from MySQL.
 
 ## Checks
 

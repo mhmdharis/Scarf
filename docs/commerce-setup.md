@@ -22,11 +22,13 @@ Native checkout uses the WooCommerce Store API with `WOO_CHECKOUT_ENABLED=true`.
 
 ## MySQL catalog setup
 
-1. Provision a MySQL 8.0.19+ database for the storefront catalog. Use a separate database and database user from WordPress.
+1. Provision a MySQL 8.0.19+ or MariaDB database for the storefront catalog (tested on MariaDB 11.2). Use a separate database and database user from WordPress.
 2. Set the private `MYSQL_URL` environment variable to `mysql://USER:PASSWORD@HOST:3306/DATABASE`. Encode special characters in the credentials. For remote servers the connection verifies TLS. Set `MYSQL_SSL_CA` to the provider's CA certificate if it uses a private CA. The same variable can pin the certificate of a local MySQL instance.
 3. With a database user that can create tables, run `node --env-file=.env.local scripts/setup-mysql.mjs` from the project root. The setup is safe to rerun. The application itself uses SELECT, INSERT and UPDATE on `catalog_products`.
 4. Restore the catalog from a verified backup before switching an existing deployment. For a new store, populate the table with the protected WooCommerce sync below.
 5. For Vercel, use a MySQL host reachable from the deployment. Set the private variables in the deployment environment, point the preview at the prepared database, and verify catalog reads and webhook writes before promoting it.
+
+For a Hostinger Node.js Web App with its assigned database, set `MYSQL_URL` to the connection URL provided in `DATABASE_URL`. If using phpMyAdmin, run `lib/db/catalog-schema.sql` and `lib/db/category-schema.sql` on the assigned catalog database, then restart the application and perform the initial WooCommerce sync.
 
 A local MySQL instance can use port 3308 to coexist with a WordPress database on port 3306. Start it before the storefront. For this Windows workspace, the local instance configuration and SQL catalog backup are in the ignored .mysql-local directory.
 

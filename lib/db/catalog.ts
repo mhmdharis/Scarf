@@ -7,14 +7,15 @@ const connection = globalThis as typeof globalThis & { scarfCatalogPool?: Return
 const database = () => (connection.scarfCatalogPool ??= createCatalogPool());
 
 interface CatalogRow extends RowDataPacket {
-  catalog: CollectionProduct;
+  catalog: CollectionProduct | string;
 }
 
 export async function readCatalog() {
   const [rows] = await database().execute<CatalogRow[]>(
     "SELECT catalog FROM catalog_products WHERE catalog IS NOT NULL AND sync_status <> 'removed' ORDER BY product_id DESC",
   );
-  return rows.map(({ catalog }) => catalog);
+  // MariaDB exposes JSON columns as text while MySQL exposes parsed JSON.
+  return rows.map(({ catalog }) => typeof catalog === "string" ? JSON.parse(catalog) as CollectionProduct : catalog);
 }
 
 export async function saveCatalogProduct(id: number, catalog: CollectionProduct | null, fetchedAt: Date) {
@@ -22,7 +23,8 @@ export async function saveCatalogProduct(id: number, catalog: CollectionProduct 
   // Update the timestamp last so every assignment compares against the previous fetch.
   await database().execute(
     `INSERT INTO catalog_products (product_id, catalog, last_catalog, fetched_at)
-     VALUES (?, ?, ?, ?) AS incoming
+     SELECT incoming.product_id, incoming.catalog, incoming.last_catalog, incoming.fetched_at
+     FROM (SELECT ? AS product_id, ? AS catalog, ? AS last_catalog, CAST(? AS DATETIME(3)) AS fetched_at) AS incoming
      ON DUPLICATE KEY UPDATE
        catalog = IF(catalog_products.fetched_at <= incoming.fetched_at, incoming.catalog, catalog_products.catalog),
        last_catalog = IF(catalog_products.fetched_at <= incoming.fetched_at, COALESCE(incoming.last_catalog, catalog_products.last_catalog), catalog_products.last_catalog),
@@ -55,20 +57,22 @@ export async function approveCatalogProductRemoval(id: number, removedAt: Date) 
 }
 
 interface CategoryRow extends RowDataPacket {
-  categories: CatalogCategory[];
+  categories: CatalogCategory[] | string;
 }
 
 export async function readCatalogCategories() {
   const [rows] = await database().execute<CategoryRow[]>(
     "SELECT categories FROM catalog_categories WHERE snapshot_id = 1",
   );
-  return rows[0]?.categories ?? [];
+  const categories = rows[0]?.categories;
+  return typeof categories === "string" ? JSON.parse(categories) as CatalogCategory[] : categories ?? [];
 }
 
 export async function saveCatalogCategories(categories: CatalogCategory[], fetchedAt: Date) {
   await database().execute(
     `INSERT INTO catalog_categories (snapshot_id, categories, fetched_at)
-     VALUES (1, ?, ?) AS incoming
+     SELECT 1, incoming.categories, incoming.fetched_at
+     FROM (SELECT ? AS categories, CAST(? AS DATETIME(3)) AS fetched_at) AS incoming
      ON DUPLICATE KEY UPDATE
        categories = IF(catalog_categories.fetched_at <= incoming.fetched_at, incoming.categories, catalog_categories.categories),
        fetched_at = GREATEST(catalog_categories.fetched_at, incoming.fetched_at)`,

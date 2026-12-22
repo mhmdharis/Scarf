@@ -6,6 +6,8 @@ export function CheckoutSummary ({
   cart,
   pending,
   reviewed,
+  checking,
+  onRetry,
   couponPending,
   canPay,
   error
@@ -13,6 +15,8 @@ export function CheckoutSummary ({
   cart: CartSummary
   pending: boolean
   reviewed: boolean
+  checking: boolean
+  onRetry?: () => void
   couponPending: boolean
   canPay: boolean
   error: string
@@ -45,7 +49,7 @@ export function CheckoutSummary ({
           ))}
         </div>
 
-        <dl className='grid grid-cols-2 gap-y-3 py-5 text-sm [&_dd]:text-right'>
+        <dl aria-live='polite' aria-busy={checking || couponPending} className='grid grid-cols-2 gap-y-3 py-5 text-sm [&_dd]:text-right'>
           <dt className='text-[#71695d]'>Subtotal</dt>
           <dd>{cart.subtotal}</dd>
           {cart.hasDiscount ? (
@@ -55,7 +59,7 @@ export function CheckoutSummary ({
             </>
           ) : null}
           <dt className='text-[#71695d]'>Shipping</dt>
-          <dd>{reviewed ? (cart.needsShipping ? cart.shipping : 'Not required') : 'Check delivery to confirm'}</dd>
+          <dd>{reviewed ? (cart.needsShipping ? cart.shipping : 'Not required') : checking ? 'Calculating…' : 'Awaiting address'}</dd>
           <dt className='text-[#71695d]'>Tax</dt>
           <dd>{cart.tax}</dd>
           <dt className='mt-1 border-t border-[#ded8ce] pt-4 font-heading text-base font-medium'>{reviewed ? 'Final total' : 'Estimated total'}</dt>
@@ -70,14 +74,21 @@ export function CheckoutSummary ({
         ) : null}
 
         <button
-          type='submit'
-          disabled={!canPay || pending || couponPending}
+          type={onRetry ? 'button' : 'submit'}
+          onClick={onRetry}
+          disabled={!canPay || pending || couponPending || (!reviewed && !onRetry)}
           className='flex min-h-14 w-full items-center justify-center gap-3 rounded-md bg-[#302a23] px-5 text-sm font-medium uppercase tracking-[0.08em] text-white transition hover:bg-brand-gold-ink disabled:cursor-not-allowed disabled:opacity-45'
         >
-          {reviewed ? (pending ? 'Placing your order…' : 'Place order') : (pending ? 'Checking delivery…' : 'Review delivery & total')}
+          {pending ? 'Placing your order…' : checking || couponPending ? 'Updating total…' : onRetry ? 'Retry delivery check' : 'Place order'}
           <ArrowRight className='size-4' />
         </button>
-        {reviewed ? <p role='status' className='mt-3 text-center text-xs text-[#71695d]'>Delivery and total confirmed for this address.</p> : null}
+        {canPay && !pending && !error && !couponPending ? (
+          <p role='status' className='mt-3 text-center text-xs text-[#71695d]'>
+            {reviewed ? 'Delivery and total confirmed for this address.' : checking
+              ? 'Checking delivery for this address…'
+              : 'Complete your contact and shipping details to see the final total.'}
+          </p>
+        ) : null}
         {!canPay ? (
           <p className='mt-3 text-center text-xs leading-5 text-[#8a5f35]'>
             Complete the cart requirements and enable a WooCommerce payment method to place the order.

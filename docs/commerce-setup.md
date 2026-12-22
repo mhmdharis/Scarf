@@ -76,7 +76,7 @@ To import existing categories, send `{ "categories": true }` to the protected ca
 - Mutations require same-origin requests. Quantities are bounded and WooCommerce enforces stock/sold-individually rules. Pending UI state prevents double clicks; a failed checkout request can be retried without adding the same selection again. After an uncertain network mutation, refresh the bag before retrying.
 - The Next.js server keeps the WooCommerce `Cart-Token` in an HTTP-only cookie. The browser never receives WooCommerce API credentials, and WooCommerce revalidates prices, stock, shipping and totals before creating the order.
 - Exclude `/wp-json/wc/store/*` from WordPress/CDN caching. Do not log cart tokens or checkout request bodies.
-- Checkout first uses `PATCH /api/checkout` to review the address, delivery and total. The order request rechecks the WooCommerce cart against that review. A changed price, coupon or shipping rate requires another confirmation.
+- Checkout automatically checks delivery and totals with `PATCH /api/checkout` when the required fields are complete. Once the final amount is shown, one click on **Place order** submits the order. The server checks the quote again and asks for confirmation if the price, coupon or shipping rate has changed.
 - Configure rate limits at Vercel/WAF and WooCommerce for public cart endpoints before launch. These are not bypassed or disabled by the code.
 
 ## Required staging acceptance tests
@@ -87,7 +87,8 @@ Not possible without the real services; do not treat passing unit tests as proof
 - Import simple/variable product, edit colour photo/price/stock, delete and restore, retry out-of-order/duplicate webhooks.
 - Exact selected variation appears in Woo cart; sold-out and changed prices are handled by Woo.
 - Refresh and two separate browsers retain isolated carts. Quantity/remove actions, expired token recovery, network failure and checkout retry do not silently duplicate items.
-- Next.js checkout shows the same WooCommerce cart variations and quantities, rejects stale totals, and creates the order only after WooCommerce revalidates the cart.
+- Verify the final total appears without clicking. Change the address, payment method and coupon while checking delivery and verify only the latest quote is shown. Editing the order note should leave the total in place.
+- Double-click **Place order** and verify only one order request is sent. If the server reports a changed total, verify the new total is shown and no order is placed until the customer confirms again.
 - Test every configured payment method in sandbox, shipping/taxes, declined payment, return/back navigation and completed-order cart clearing. Do not charge a real payment during testing without explicit authorization.
 - Desktop and mobile, keyboard colour-link and size-option selection, image reset/zoom, visible errors and no horizontal overflow.
 

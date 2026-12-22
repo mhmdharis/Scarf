@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import {
   ArrowRight,
@@ -31,7 +31,7 @@ const paymentLabels: Record<string, string> = {
   ppcp: 'PayPal',
   'ppcp-gateway': 'PayPal'
 }
-const blank: CheckoutDetails = {
+const blank: Omit<CheckoutDetails, 'customerNote'> = {
   firstName: '',
   lastName: '',
   email: '',
@@ -42,16 +42,19 @@ const blank: CheckoutDetails = {
   state: '',
   postcode: '',
   country: 'PK',
-  customerNote: '',
   paymentMethod: ''
 }
 
 export function CheckoutExperience () {
   const [cart, setCart] = useState<CartSummary | null>(null)
   const [details, setDetails] = useState(blank)
+  // A note doesn't affect shipping or pricing. Send it only when placing the order.
+  const [customerNote, setCustomerNote] = useState('')
   const [loading, setLoading] = useState(true)
   const [pending, setPending] = useState(false)
+  const submitting = useRef(false)
   const [quote, setQuote] = useState<CheckoutQuote | null>(null)
+  const [quoteError, setQuoteError] = useState('')
   const [couponPending, setCouponPending] = useState(false)
   const [error, setError] = useState('')
   const [complete, setComplete] = useState<{
@@ -79,47 +82,74 @@ export function CheckoutExperience () {
       active = false
     }
   }, [])
-  const update = (key: keyof CheckoutDetails, value: string) => {
-    if (key !== 'customerNote') setQuote(null)
+  const resetQuote = () => {
+    setQuote(null)
+    setQuoteError('')
+    setError('')
+  }
+  const update = (key: keyof typeof blank, value: string) => {
+    resetQuote()
     setDetails(current => ({ ...current, [key]: value }))
   }
   const canPay = Boolean(
     cart &&
       cart.items.length &&
       !cart.errors.length &&
-      (!cart.needsPayment || cart.paymentMethods.length)
+      (!cart.needsPayment || cart.paymentMethods.includes(details.paymentMethod))
   )
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(details.email.trim())
+  const detailsReady = emailValid && [
+    details.firstName, details.lastName, details.phone, details.address1,
+    details.city, details.state, details.postcode, details.country
+  ].every(value => value.trim())
+  const checking = canPay && detailsReady && !couponPending && !quote && !quoteError
+
+  useEffect(() => {
+    if (!checking) return
+    const controller = new AbortController()
+    const timer = window.setTimeout(async () => {
+      try {
+        const next = await reviewCheckout(details, controller.signal)
+        if (controller.signal.aborted) return
+        setCart(next.cart)
+        setQuote(next)
+      } catch (reason) {
+        if (controller.signal.aborted) return
+        setQuoteError(reason instanceof Error ? reason.message : 'Could not calculate delivery. Please try again.')
+      }
+    }, 450)
+    return () => {
+      window.clearTimeout(timer)
+      controller.abort()
+    }
+  }, [checking, details])
+
   async function submit (event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!canPay || pending || couponPending) return
+    if (!canPay || !quote || submitting.current || couponPending) return
+    submitting.current = true
     setPending(true)
     setError('')
     try {
-      if (!quote) {
-        const reviewed = await reviewCheckout(details)
-        setCart(reviewed.cart)
-        setQuote(reviewed)
-        return
-      }
-      const result = await placeOrder(details, quote.id)
+      const result = await placeOrder({ ...details, customerNote }, quote.id)
       if ('updatedQuote' in result) {
         setCart(result.updatedQuote.cart)
         setQuote(result.updatedQuote)
         setError(result.message)
-        return
+      } else {
+        if (result.redirectUrl) window.location.assign(result.redirectUrl)
+        else setComplete({ number: result.orderNumber, status: result.status })
+        return // Keep the order locked until navigation completes.
       }
-      if (result.redirectUrl) window.location.assign(result.redirectUrl)
-      else setComplete({ number: result.orderNumber, status: result.status })
     } catch (reason) {
-      setQuote(null)
       setError(
         reason instanceof Error
           ? reason.message
           : 'Your order could not be placed.'
       )
-    } finally {
-      setPending(false)
     }
+    submitting.current = false
+    setPending(false)
   }
   if (loading)
     return (
@@ -198,9 +228,9 @@ export function CheckoutExperience () {
           Return to your bag
         </Link>
       </div>
-      <CouponCode cart={cart} disabled={pending} onPendingChange={setCouponPending} onCartChange={nextCart => {
+      <CouponCode cart={cart} disabled={pending || checking} onPendingChange={setCouponPending} onCartChange={nextCart => {
         setCart(nextCart)
-        setQuote(null)
+        resetQuote()
       }} className='mb-8 lg:max-w-xl' />
       <form
         onSubmit={submit}
@@ -303,8 +333,8 @@ export function CheckoutExperience () {
                 <textarea
                   rows={4}
                   className={`${fieldClass} py-3`}
-                  value={details.customerNote}
-                  onChange={e => update('customerNote', e.target.value)}
+                  value={customerNote}
+                  onChange={e => setCustomerNote(e.target.value)}
                 />
               </label>
             </div>
@@ -361,9 +391,11 @@ export function CheckoutExperience () {
           cart={cart}
           pending={pending}
           reviewed={Boolean(quote)}
+          checking={checking}
+          onRetry={quoteError ? () => setQuoteError('') : undefined}
           couponPending={couponPending}
           canPay={canPay}
-          error={error}
+          error={quoteError || error}
         />
       </form>
     </SiteContainer>

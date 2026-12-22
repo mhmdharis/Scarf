@@ -19,19 +19,19 @@ export type CheckoutDetails = {
   address1: string; address2: string; city: string; state: string; postcode: string;
   country: string; customerNote: string; paymentMethod: string;
 };
-async function checkoutRequest(method: "PATCH" | "POST", details: CheckoutDetails, quoteId?: string) {
-  const response = await fetch("/api/checkout", { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...details, quoteId }) });
+async function checkoutRequest(method: "PATCH" | "POST", body: object, signal?: AbortSignal) {
+  const response = await fetch("/api/checkout", { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
   const result = await response.json();
-  if (response.status === 409 && result.quote) return { updatedQuote: result.quote as CheckoutQuote, message: result.error as string };
+  if (method === "POST" && response.status === 409 && result.quote) return { updatedQuote: result.quote as CheckoutQuote, message: result.error as string };
   if (!response.ok) throw new Error(result.error || "Your order could not be placed.");
   return result;
 }
-export async function reviewCheckout(details: CheckoutDetails): Promise<CheckoutQuote> {
-  return checkoutRequest("PATCH", details);
+export async function reviewCheckout(details: Omit<CheckoutDetails, "customerNote">, signal?: AbortSignal): Promise<CheckoutQuote> {
+  return checkoutRequest("PATCH", details, signal);
 }
 export async function placeOrder(details: CheckoutDetails, quoteId: string): Promise<
   { orderId: number; orderNumber: string; status: string; redirectUrl: string | null } |
   { updatedQuote: CheckoutQuote; message: string }
 > {
-  return checkoutRequest("POST", details, quoteId);
+  return checkoutRequest("POST", { ...details, quoteId });
 }

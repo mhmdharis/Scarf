@@ -18,16 +18,17 @@ export function BrandLogo({ variant = "header" }: BrandLogoProps) {
         "relative block shrink-0 overflow-hidden leading-none",
         isFooter
           ? "h-18 w-54 sm:h-23 sm:w-68"
-          : "h-16 w-40 min-[22rem]:h-16 min-[22rem]:w-40 lg:h-21 lg:w-62",
+          : "h-16 w-48 max-w-[calc(100vw-8rem)] lg:h-(--site-header-row) lg:w-66 lg:max-w-full",
       )}
     >
+      {/* Keep the fine lettering at source resolution and reuse the same WebP in both locations. */}
       <Image
-        src={isFooter ? "/images/logo-transparent.webp" : "/images/logo-bg-white.webp"}
+        src="/images/logo-transparent.webp"
         alt=""
         fill
-        sizes={isFooter ? "(min-width: 640px) 272px, 216px" : "(min-width: 1024px) 248px, 160px"}
-        preload={!isFooter}
-        className="scale-[1.11] object-contain"
+        unoptimized
+        loading={isFooter ? "lazy" : "eager"}
+        className={cn("object-contain", isFooter ? "scale-[1.11]" : "drop-shadow-[0_0_0_var(--brand-gold-ink)]")}
       />
     </Link>
   );

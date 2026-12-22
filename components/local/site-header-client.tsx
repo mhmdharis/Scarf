@@ -73,7 +73,7 @@ export function SiteHeaderClient({ available, account, hasCart }: { available: s
           </button>
         </div>
 
-        <div className="min-w-0 justify-self-center lg:justify-self-start"><BrandLogo /></div>
+        <div className="min-w-0 justify-self-center lg:w-full lg:justify-self-start"><BrandLogo /></div>
 
         <DesktopNavigation available={available} activeMenu={desktopMenu} onActiveMenuChange={menu => { if (menu) setSearchOpen(false); setDesktopMenu(menu); }} />
 

@@ -13,7 +13,7 @@ export function BestSellersGrid({ products, bestSellers }: BestSellersGridProps)
   const title = bestSellers ? "Best sellers" : "Our picks";
   return (
     <section
-      className="bg-[#fbfaf8] py-(--site-section-space) text-[#26251f]"
+      className="[content-visibility:auto] [contain-intrinsic-block-size:auto_88rem] md:[contain-intrinsic-block-size:auto_54rem] bg-[#fbfaf8] py-(--site-section-space) text-[#26251f]"
       aria-labelledby="best-sellers-title"
     >
       <SiteContainer width="full">

@@ -15,7 +15,7 @@ export function ShopTheLook({ products }: { products: CollectionProduct[] }) {
   const href = "/products/" + encodeURIComponent(product.slug);
 
   return (
-    <section aria-labelledby="shop-the-look-title" className="bg-[#f5f5f3] py-(--site-section-space) text-[#302a23]">
+    <section aria-labelledby="shop-the-look-title" className="[content-visibility:auto] [contain-intrinsic-block-size:auto_36rem] bg-[#f5f5f3] py-(--site-section-space) text-[#302a23]">
       <SiteContainer className="grid items-center gap-6 md:grid-cols-2">
         <div className="text-center">
           <h2 id="shop-the-look-title" className="font-heading text-(length:--site-title-section) font-medium uppercase tracking-[0.1em]">

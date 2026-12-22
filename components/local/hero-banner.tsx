@@ -1,3 +1,4 @@
+import { getImageProps } from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
@@ -8,21 +9,24 @@ const heroAlt =
 const actionClass = "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border px-2.5 text-center font-heading text-(length:--site-text-control) font-medium leading-tight whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold-ink motion-reduce:transition-none sm:px-3 lg:min-h-10 lg:px-3.5";
 
 export function HeroBanner({ featured }: { featured?: { id: string; label: string } }) {
+  const common = { alt: heroAlt, sizes: "100vw", loading: "eager" as const, fetchPriority: "high" as const };
+  const { props: desktop } = getImageProps({
+    ...common, src: "/images/scarf-hero-desktop.png", width: 1810, height: 869,
+  });
+  const { props: mobile } = getImageProps({
+    ...common, src: "/images/scarf-hero-mobile.png", width: 864, height: 1821,
+  });
   return (
     <section
       className="relative isolate h-[calc(100svh-var(--site-header-height))] min-h-[29rem] max-h-[42rem] overflow-hidden bg-[#d8d4c7] sm:min-h-[34rem] sm:max-h-[56rem]"
       aria-labelledby="hero-title"
     >
       <picture className="absolute inset-0 block size-full">
-        <source media="(min-width: 640px)" srcSet="/images/scarf-hero-desktop.png" />
-        <source media="(max-width: 639px)" srcSet="/images/scarf-hero-mobile.png" />
-        {/* Native picture is intentional: these are two different art-directed crops. */}
+        <source media="(min-width: 640px)" srcSet={desktop.srcSet ?? desktop.src} sizes={desktop.sizes} width={1810} height={869} />
+        {/* The phone crop is the fallback so the browser only requests one artwork. */}
         <img
-          src="/images/scarf-hero-desktop.png"
+          {...mobile}
           alt={heroAlt}
-          width={1810}
-          height={869}
-          fetchPriority="high"
           className="size-full object-cover object-[52%_center] sm:object-center"
         />
       </picture>

@@ -205,7 +205,7 @@ export function SocialReviews({ reviews }: SocialReviewsProps) {
       className="overflow-hidden border-t border-[#e7e0d4] bg-[#fbfaf8] py-(--site-section-space) text-[#26251f]"
       aria-labelledby="social-reviews-title"
     >
-      <SiteContainer>
+      <SiteContainer className="[content-visibility:auto] [contain-intrinsic-block-size:auto_40rem]">
         <header className="text-center">
           <p className="font-paragraph text-(length:--site-text-label) uppercase tracking-[0.12em] text-[#615d56]">
             Real people. Real styling.

@@ -8,7 +8,7 @@ import { getNewsletterSignupUrl } from "@/lib/newsletter";
 export function NewsletterSection() {
   const signupUrl = getNewsletterSignupUrl();
   return (
-    <section aria-labelledby="newsletter-title" className="bg-[#fbfaf8] pb-(--site-section-space) [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-4 [&_a]:focus-visible:outline-brand-gold-ink">
+    <section aria-labelledby="newsletter-title" className="[content-visibility:auto] [contain-intrinsic-block-size:auto_42rem] bg-[#fbfaf8] pb-(--site-section-space) [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-4 [&_a]:focus-visible:outline-brand-gold-ink">
       <SiteContainer>
         <div className="grid overflow-hidden rounded-2xl border border-[#e6e0d7] bg-[#f2ede6] lg:grid-cols-[1.2fr_1fr]">
           <div className="flex flex-col justify-center px-(--site-block-space) py-(--site-section-space) lg:px-(--site-section-space)">

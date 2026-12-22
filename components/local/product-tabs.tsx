@@ -87,7 +87,7 @@ export function ProductTabs({ tabs }: { tabs: CatalogTab[] }) {
             className="grid snap-x snap-mandatory auto-cols-[84%] grid-flow-col gap-3 overflow-x-auto pb-1 scrollbar-none sm:auto-cols-[calc((100%-1rem)/2)] sm:gap-4 lg:auto-cols-[calc((100%-4.5rem)/4)] lg:gap-6 [&::-webkit-scrollbar]:hidden"
           >
             {visibleProducts.map((product) => (
-              <div key={product.id} className="snap-start">
+              <div key={product.id} className="snap-start [content-visibility:auto] [contain-intrinsic-block-size:auto_28rem]">
                 <CatalogProductCard
                   product={product}
                   imageSizes="(max-width: 639px) 84vw, (max-width: 1023px) 48vw, 24vw"

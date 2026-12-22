@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { breadcrumbs, isStorefrontHost, pageMetadata, productSchema, serializeSchema, siteUrl } from "../lib/seo/storefront.ts";
 import { catalogCollections, collectionAlias, filterCollectionProducts, parseShopFilters, primaryCollection } from "../lib/catalog/collections.ts";
+import { colorLink } from "../lib/catalog/product-colors.ts";
 import { normalizeProduct, refreshClassification } from "../lib/commerce/normalize-product.ts";
 
 const make = (slug, price = 650) => normalizeProduct({
@@ -82,4 +83,16 @@ test("price bands and fabric filters match the current range", () => {
   assert.deepEqual(match("fabric=Turkish+Lawn"), [600]);
   assert.deepEqual(match("fabric=Crinkle+Silk"), [999]);
   assert.deepEqual(match("fabric=Silk+%26+satin"), [999]);
+});
+
+test("swatches keep option links while avoiding duplicate option data", () => {
+  const item = make("turkish-lawn");
+  const link = colorLink(item, "#197a94");
+  assert.equal(link.href, "/products/turkish-lawn");
+  assert.equal(link.thumbnail, undefined);
+  assert.equal("variants" in link, false);
+  assert.equal("description" in link, false);
+  const variable = { ...item, commerce: { type: "variable", synced: true } };
+  assert.equal(colorLink(variable).href, "/products/turkish-lawn?variant=123");
+  assert.equal(colorLink(variable).thumbnail, item.images[0].src);
 });

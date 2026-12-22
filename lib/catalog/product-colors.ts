@@ -19,3 +19,14 @@ export function productOptionHref(product: CatalogProduct, option = selectedProd
   return product.commerce?.type === "variable" && option.wooId !== null
     ? `${path}?variant=${option.wooId}` : path;
 }
+
+// Only send the fields needed by a swatch, without duplicating the whole sibling catalog.
+export function colorLink(product: CatalogProduct, hex?: string) {
+  const { id, name, color, stockStatus } = product;
+  return {
+    id, name, color, stockStatus, hex, href: productOptionHref(product),
+    thumbnail: hex ? undefined : product.images[0]?.src,
+  };
+}
+
+export type ColorLink = ReturnType<typeof colorLink>;

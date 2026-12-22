@@ -9,7 +9,8 @@ import { SiteFooter } from "@/components/local/site-footer";
 import { SiteContainer } from "@/components/local/site-container";
 import { ProductDetails } from "@/components/local/product/product-details";
 import { commerceReady } from "@/lib/commerce/config";
-import { colorProductsFor, selectedProductOption } from "@/lib/catalog/product-colors";
+import { swatchFor } from "@/lib/commerce/normalize-product";
+import { colorLink, colorProductsFor, selectedProductOption } from "@/lib/catalog/product-colors";
 import { primaryCollection } from "@/lib/catalog/collections";
 import { breadcrumbs, pageMetadata, productPath, productSchema } from "@/lib/seo/storefront";
 import { StructuredData } from "@/components/local/structured-data";
@@ -42,6 +43,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function ProductPage(props: Props) {
   const { product, variant, catalog } = await productData(props);
   const category = primaryCollection(product);
+  const colors = colorProductsFor(product, catalog).map(item => colorLink(item, swatchFor(item.color)));
   const parent = { name: category.title, path: "/collections/" + category.slug };
   return (
     <div className="min-h-screen bg-[#fbfaf8] pb-20 text-[#302a23] md:pb-0">
@@ -55,7 +57,7 @@ export default async function ProductPage(props: Props) {
             <Link href={parent.path}>{parent.name}</Link><ChevronRight aria-hidden="true" className="size-3" />
             <span aria-current="page" className="text-[#302a23]">{product.name}</span>
           </nav>
-          <ProductDetails key={`${product.id}:${variant.id}`} product={product} colors={colorProductsFor(product, catalog)} variant={variant} ready={commerceReady()} />
+          <ProductDetails key={`${product.id}:${variant.id}`} product={product} colors={colors} variant={variant} ready={commerceReady()} />
         </SiteContainer>
         <RelatedScarves products={relatedProducts(product, catalog)} />
       </main>

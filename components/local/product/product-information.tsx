@@ -15,14 +15,14 @@ import {
 import { primaryCollection, type CollectionProduct } from '@/lib/catalog/collections'
 import type { CatalogVariant } from '@/lib/catalog/products'
 import { ProductColorLinks } from '@/components/local/product/product-color-links'
-import { productOptionHref } from '@/lib/catalog/product-colors'
+import { productOptionHref, type ColorLink } from '@/lib/catalog/product-colors'
 import { productStory } from '@/lib/catalog/product-details'
 import { cartRequest } from '@/lib/commerce/cart-client'
 
 type Props = {
   product: CollectionProduct
   variant: CatalogVariant
-  colors: CollectionProduct[]
+  colors: ColorLink[]
   ready: boolean
 }
 

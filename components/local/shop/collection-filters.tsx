@@ -9,7 +9,7 @@ export function CollectionFilters({ products, filters, onChange, prefix }: { pro
       <details open className="group">
         <summary>Fabric<ChevronDown aria-hidden="true" className="size-3.5 group-open:rotate-180" /></summary>
         <div className="pb-5">
-          {fabrics.map((fabric) => { const count = products.filter((p) => p.fabric === fabric).length; return <label key={fabric} className={`flex min-h-10 items-center gap-3 ${!count ? "text-[#999184]" : "text-[#665e52]"}`}><input type="checkbox" className="size-4" checked={filters.fabrics.includes(fabric)} disabled={!count && !filters.fabrics.includes(fabric)} onChange={() => onChange("fabric", fabric, true)} /><span className="flex-1">{fabric}</span><span className="text-xs">{count}</span></label>; })}
+          {fabrics.filter(fabric => products.some(product => product.fabric === fabric) || filters.fabrics.includes(fabric)).map((fabric) => { const count = products.filter((p) => p.fabric === fabric).length; return <label key={fabric} className={`flex min-h-10 items-center gap-3 ${!count ? "text-[#999184]" : "text-[#665e52]"}`}><input type="checkbox" className="size-4" checked={filters.fabrics.includes(fabric)} disabled={!count && !filters.fabrics.includes(fabric)} onChange={() => onChange("fabric", fabric, true)} /><span className="flex-1">{fabric === "Other" ? "Other items" : fabric}</span><span className="text-xs">{count}</span></label>; })}
         </div>
       </details>
       <details open className="group">
@@ -20,7 +20,7 @@ export function CollectionFilters({ products, filters, onChange, prefix }: { pro
       </details>
       <details open className="group">
         <summary>Price<ChevronDown aria-hidden="true" className="size-3.5 group-open:rotate-180" /></summary>
-        <div className="pb-5">{priceOptions.map((option) => <label key={option.value} className="flex min-h-10 items-center gap-3 text-[#665e52]"><input type="radio" name={`${prefix}-price`} checked={filters.price === option.value} onChange={() => onChange("price", option.value)} className="size-4" />{option.label}</label>)}</div>
+        <div className="pb-5">{priceOptions.filter(option => !option.legacy || option.value === filters.price).map((option) => <label key={option.value} className="flex min-h-10 items-center gap-3 text-[#665e52]"><input type="radio" name={`${prefix}-price`} checked={filters.price === option.value} onChange={() => onChange("price", option.value)} className="size-4" />{option.label}</label>)}</div>
       </details>
       <div className="py-5"><label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="size-4" checked={filters.stock} onChange={() => onChange("stock", filters.stock ? "" : "1")} />In stock only</label></div>
     </div>

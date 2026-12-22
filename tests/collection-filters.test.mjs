@@ -20,6 +20,22 @@ test("sale and accessory collections match synced WooCommerce fields", () => {
   assert.equal(productMatchesCollection({ ...products[0], taxonomySlugs: ["undercaps"] }, accessories), true);
   assert.equal(productMatchesCollection({ ...products[0], taxonomySlugs: ["undercaps"] }, magnets), false);
 });
+test("each accessory type appears in its own collection and the accessories page", () => {
+  const matches = (term, slug) => productMatchesCollection(
+    { ...products[0], taxonomySlugs: [term] }, collections.find((item) => item.slug === slug),
+  );
+  for (const [term, category] of [
+    ["bulb-pins", "hijab-pins"], ["needle-pins", "hijab-pins"], ["magnetic-pins", "hijab-magnets"],
+    ["brooches", "brooches-clips"], ["hijab-clips", "brooches-clips"], ["hijab-tape", "hijab-tape"],
+    ["undercaps", "undercaps"], ["gift-boxes", "gift-sets"], ["hijab-bouquets", "gift-sets"],
+  ]) {
+    assert.equal(matches(term, category), true, term);
+    assert.equal(matches(term, "accessories"), true, term);
+    assert.equal(matches(category, "accessories"), true, category);
+  }
+  assert.equal(matches("magnetic-pins", "hijab-pins"), false);
+  assert.equal(matches("chiffon", "accessories"), false);
+});
 test("invalid and duplicate URL values are normalized", () => {
   const parsed = parseShopFilters(new URLSearchParams("fabric=Modal&fabric=Modal&fabric=Invalid&shade=Unknown&sort=best-selling&price=-10"));
   assert.deepEqual(parsed.fabrics, ["Modal"]);

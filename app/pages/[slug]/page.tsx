@@ -6,23 +6,27 @@ import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/local/site-header";
 import { SiteFooter } from "@/components/local/site-footer";
 import { SiteContainer } from "@/components/local/site-container";
+import { getCatalogProducts, navigationPaths } from "@/lib/catalog/get-collection-catalog";
+import { breadcrumbs, pageMetadata, productPath } from "@/lib/seo/storefront";
+import { StructuredData } from "@/components/local/structured-data";
 import { helpPages } from "@/lib/help-pages";
 import { lookbooks } from "@/lib/lookbooks";
 
 const collectionSlug = "lookbooks";
+const collectionTitle = "Hijab styling ideas & lookbooks";
 const collectionIntro = "Three ways to style a scarf with pieces you may already own. Pick a look for the day you have in mind.";
-
-export function generateStaticParams() {
-  return [collectionSlug, ...lookbooks.map(({ slug }) => slug), ...Object.keys(helpPages)].map((slug) => ({ slug }));
-}
 
 export async function generateMetadata({ params }: PageProps<"/pages/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const edit = lookbooks.find((entry) => entry.slug === slug);
   const help = Object.hasOwn(helpPages, slug) ? helpPages[slug] : undefined;
-  const title = slug === collectionSlug ? "Lookbooks" : edit?.title ?? help?.title;
+  const title = slug === collectionSlug ? collectionTitle : edit?.title ?? help?.title;
   if (!title) notFound();
-  return { title: `${title} — HS by Saman`, description: slug === collectionSlug ? collectionIntro : edit?.description ?? help?.intro };
+  return pageMetadata({
+    path: "/pages/" + slug, title, article: !!edit,
+    description: edit?.description ?? help?.intro ?? collectionIntro,
+    image: edit ? { src: edit.image, alt: edit.imageAlt } : undefined,
+  });
 }
 
 function PageAction({ href, label }: { href: string; label: string }) {
@@ -43,13 +47,19 @@ export default async function ContentPage({ params }: PageProps<"/pages/[slug]">
   const help = Object.hasOwn(helpPages, slug) ? helpPages[slug] : undefined;
   if (slug !== collectionSlug && !edit && !help) notFound();
 
+  const topic = { name: edit?.title ?? help?.title ?? collectionTitle, path: "/pages/" + slug };
+  const parents = edit ? [{ name: "Lookbooks", path: "/pages/lookbooks" }] : [];
+  const canShop = edit && (await navigationPaths()).includes(edit.shop.href);
+  const featured = edit ? (await getCatalogProducts()).find(p => p.slug === edit.shop.product && p.stockStatus === "in-stock") : undefined;
+
   return <div className="min-h-screen bg-[#fbfaf8] text-[#302a23]">
+    <StructuredData data={breadcrumbs(...parents, topic)} />
     <SiteHeader />
     <main className="py-(--site-section-space)">
       <SiteContainer>
         {slug === collectionSlug ? <>
           <header className="mx-auto mb-(--site-block-space) max-w-2xl text-center">
-            <h1 className="font-heading text-4xl tracking-tight sm:text-6xl">Lookbooks</h1>
+            <h1 className="font-heading text-4xl tracking-tight sm:text-6xl">{collectionTitle}</h1>
             <p className="mt-4 leading-7 text-[#686057]">{collectionIntro}</p>
           </header>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -69,7 +79,10 @@ export default async function ContentPage({ params }: PageProps<"/pages/[slug]">
             <h1 className="mt-2 font-heading text-4xl tracking-tight sm:text-6xl">{edit.title}</h1>
             <p className="mt-4 leading-7 text-[#686057]">{edit.description}</p>
             <ArticleSections sections={edit.sections} />
-            <PageAction {...edit.shop} />
+            <div className="flex flex-wrap gap-x-6">
+              {canShop ? <PageAction {...edit.shop} /> : <PageAction href="/collections/all" label="Shop all hijabs" />}
+              {featured && <PageAction href={productPath(featured)} label={featured.name} />}
+            </div>
           </div>
         </article> : help ? <article className="mx-auto max-w-3xl">
           <header className="mb-4 border-b border-brand-gold-line pb-7">
@@ -77,7 +90,14 @@ export default async function ContentPage({ params }: PageProps<"/pages/[slug]">
             <p className="mt-4 text-lg leading-7 text-[#686057]">{help.intro}</p>
           </header>
           <ArticleSections sections={help.sections} />
-          <PageAction {...help.action} />
+          <div className="flex flex-wrap gap-x-6">
+            <PageAction {...help.action} />
+            {slug === "terms-of-service" && <>
+              <PageAction href="/pages/shipping" label="Shipping information" />
+              <PageAction href="/pages/returns" label="Returns & exchanges" />
+            </>}
+            {slug === "care-guide" && <PageAction href="/collections/all" label="Browse hijabs" />}
+          </div>
         </article> : null}
       </SiteContainer>
     </main>

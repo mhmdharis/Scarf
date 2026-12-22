@@ -12,7 +12,7 @@ import {
   Plus,
   ShoppingBag
 } from 'lucide-react'
-import type { CollectionProduct } from '@/lib/catalog/collections'
+import { primaryCollection, type CollectionProduct } from '@/lib/catalog/collections'
 import type { CatalogVariant } from '@/lib/catalog/products'
 import { ProductColorLinks } from '@/components/local/product/product-color-links'
 import { productOptionHref } from '@/lib/catalog/product-colors'
@@ -30,6 +30,9 @@ type DetailSection = 'details' | 'care' | 'delivery'
 
 export function ProductInformation ({ product, variant, colors, ready }: Props) {
   const router = useRouter()
+  const collection = primaryCollection(product)
+  const accessory = Boolean(collection.taxonomy)
+  const hasColour = product.color !== 'Original' || colors.length > 1
   const [quantity, setQuantity] = useState(1)
   const [pending, setPending] = useState<'bag' | 'checkout' | null>(null)
   const busy = useRef(false)
@@ -80,7 +83,7 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
   return (
     <div className='min-w-0 md:pt-4 [&_button]:disabled:cursor-not-allowed [&_button]:disabled:opacity-45'>
       <p className='text-(length:--site-text-label) uppercase tracking-[0.14em] text-brand-gold-ink'>
-        HS by Saman / {product.fabric}
+        HS by Saman / <Link href={'/collections/' + collection.slug} className='underline underline-offset-4'>{collection.title}</Link>
       </p>
       <h1 className='mt-3 max-w-lg font-heading text-[2.15rem] font-light leading-[1.12] tracking-[-0.035em] sm:text-4xl lg:text-[2.8rem]'>
         {product.name}
@@ -90,13 +93,13 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
         aria-live='polite'
       >
         <div>
-          <p className='text-(length:--site-text-label) uppercase tracking-[0.12em] text-[#82796a]'>Price</p>
+          <p className='text-(length:--site-text-label) uppercase tracking-[0.12em] text-[#65594f]'>Price</p>
           <p className='mt-1 font-heading text-[1.65rem] font-medium leading-none tracking-[-0.02em]'>{price}</p>
         </div>
         <span className={`inline-flex min-h-9 items-center gap-2 rounded-full border px-3 text-(length:--site-text-label) font-medium ${canBuy ? 'border-[#d9dfcf] bg-[#f3f6ed] text-[#4f6042]' : 'border-[#d8cfc1] bg-white text-[#756c60]'}`}>
           {canBuy ? <CircleCheck className='size-3.5' strokeWidth={1.6} /> : <span className='size-1.5 rounded-full bg-current' />}
           {soldOut
-            ? 'Sold out in this shade'
+            ? (hasColour ? 'Sold out in this shade' : 'Sold out')
             : !product.commerce?.synced
             ? 'Preview collection'
             : !variant.purchasable
@@ -109,11 +112,11 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
       <p className='mt-6 text-sm leading-7 text-[#71695d]'>
         {productStory(product)}
       </p>
-      <ProductColorLinks
+      {hasColour && <ProductColorLinks
         product={product}
         products={colors}
         disabled={!!pending}
-      />
+      />}
       {(product.variants?.length || 0) > 1 ? (
         <nav aria-label='Product options' className='mb-6'>
           <p className='text-xs text-[#71695d]'>
@@ -195,7 +198,7 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
         <ArrowRight className='size-4' />
       </button>
       {!(ready && product.commerce?.synced) ? (
-        <p className='mt-3 text-center text-xs leading-5 text-[#82796a]'>
+        <p className='mt-3 text-center text-xs leading-5 text-[#65594f]'>
           Online shopping is being connected. Explore colours now; checkout will be available once the store is ready.
         </p>
       ) : null}
@@ -234,27 +237,29 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
           </summary>
           <div>
             <dl className='grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 [&_dd]:text-right'>
-              <dt>Fabric collection</dt>
-              <dd>{product.fabric}</dd>
-              <dt>Shade / option</dt>
-              <dd>{variant.label}</dd>
+              <dt>Collection</dt>
+              <dd>{collection.title}</dd>
+              {variant.label !== 'Original' && <><dt>Shade / option</dt><dd>{variant.label}</dd></>}
               <dt>Product reference</dt>
-              <dd>HS-{product.source.externalId}</dd>
+              <dd>{variant.sku || product.sku || 'HS-' + product.source.externalId}</dd>
             </dl>
             <p className='mt-4 whitespace-pre-line wrap-anywhere text-xs leading-5'>
-              {product.accordions?.details ?? 'Please confirm exact composition and dimensions with our team. Colours can appear different in photographs and on different screens.'}
+              {product.accordions?.details ?? (accessory
+                ? 'Check the item description for the contents of this set or pack. Contact us if you have questions before ordering.'
+                : 'Colours may look different in indoor light and on your screen. Ask us for measurements or fabric details before placing an order.')}
             </p>
           </div>
         </details>
-        <details open={openDetail === 'care'}>
+        {(!accessory || product.accordions?.care) && <details open={openDetail === 'care'}>
           <summary onClick={event => { event.preventDefault(); toggleDetail('care') }}>
-            Care for your scarf
+            {accessory ? 'Care instructions' : 'Care for your scarf'}
             <ChevronDown />
           </summary>
           <div className='whitespace-pre-line wrap-anywhere'>
             {product.accordions?.care ?? 'Always follow the care label supplied with your scarf. Ask our team for fabric-specific washing and ironing instructions before cleaning.'}
+            {!accessory && <Link href='/pages/care-guide' className='ml-1 underline underline-offset-4'>Read the scarf care guide</Link>}
           </div>
-        </details>
+        </details>}
         <details open={openDetail === 'delivery'}>
           <summary onClick={event => { event.preventDefault(); toggleDetail('delivery') }}>
             Delivery &amp; exchanges
@@ -265,7 +270,9 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
               <p className='whitespace-pre-line wrap-anywhere'>{product.accordions.delivery}</p>
             ) : (
               <>
-                Shipping options and charges are calculated in WooCommerce checkout.
+                Delivery charges are calculated at checkout. Read our{' '}
+                <Link href='/pages/shipping' className='underline'>shipping guide</Link> and{' '}
+                <Link href='/pages/returns' className='underline'>returns policy</Link>.{' '}
                 For exchange eligibility and delivery estimates,{' '}
                 <Link
                   href='/pages/contact'
@@ -281,7 +288,7 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
       </div>
       <div className='fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-brand-gold-line bg-[#fbfaf8]/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md md:hidden'>
         <div className='min-w-0'>
-          <p className='truncate text-xs text-[#71695d]'>{variant.label}</p>
+          <p className='truncate text-xs text-[#71695d]'>{variant.label === 'Original' ? product.name : variant.label}</p>
           <p className='mt-1 font-heading text-sm'>{price}</p>
         </div>
         <button

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { ShopDialog } from "@/components/local/shop/shop-dialog";
 import { SliderControls } from "@/components/local/slider-controls";
-import type { CollectionProduct } from "@/lib/catalog/collections";
+import { primaryCollection, type CollectionProduct } from "@/lib/catalog/collections";
 
 export function ProductQuickView({ product, onClose }: { product: CollectionProduct; onClose: () => void }) {
   const [index, setIndex] = useState(0);
@@ -27,15 +27,15 @@ export function ProductQuickView({ product, onClose }: { product: CollectionProd
           ) : null}
         </div>
         <div>
-          <p className="text-xs uppercase tracking-[0.14em] text-brand-gold-ink">{product.fabric}</p>
+          <p className="text-xs uppercase tracking-[0.14em] text-brand-gold-ink">{primaryCollection(product).title}</p>
           <h3 className="mt-3 text-3xl font-light leading-tight">{product.name}</h3>
           <p className="mt-4 text-lg">Rs. {product.price.toLocaleString("en-PK")}</p>
           <dl className="mt-6 grid grid-cols-2 gap-y-3 border-y border-brand-gold-line py-5 text-sm [&_dt]:text-[#71695d]">
-            <dt>Shade</dt><dd>{product.color}</dd>
+            {product.color !== "Original" && <><dt>Shade</dt><dd>{product.color}</dd></>}
             <dt>Availability</dt><dd>{product.stockStatus === "in-stock" ? "In stock" : "Sold out"}</dd>
           </dl>
-          <p className="mt-5 text-sm leading-6 text-[#71695d]">Explore the full product details to choose your colour, view its photos and check availability.</p>
-          <Link href={`/products/${product.slug}`} className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-md bg-brand-gold-ink px-4 font-heading text-sm text-white hover:bg-[#604c22]">Choose your shade<ArrowUpRight aria-hidden="true" className="size-4" /></Link>
+          <p className="mt-5 text-sm leading-6 text-[#71695d]">See all photos, product details and available options.</p>
+          <Link href={`/products/${product.slug}`} className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-md bg-brand-gold-ink px-4 font-heading text-sm text-white hover:bg-[#604c22]">View product<ArrowUpRight aria-hidden="true" className="size-4" /></Link>
         </div>
       </div>
     </ShopDialog>

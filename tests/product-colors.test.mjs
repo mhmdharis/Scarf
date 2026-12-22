@@ -2,6 +2,46 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { colorProductsFor, productOptionHref, selectedProductOption } from "../lib/catalog/product-colors.ts";
 import { normalizeProduct } from "../lib/commerce/normalize-product.ts";
+import { parseShopFilters, filterCollectionProducts } from "../lib/catalog/collections.ts";
+
+test("chiffon colours have distinct swatches and use their matching shop filters", () => {
+  const makeProduct = (color) => normalizeProduct({
+    id: 12, slug: "chiffon", name: "Chiffon Hijab", status: "publish", type: "simple",
+    stock_status: "instock", price: "1000", categories: [{ slug: "chiffon" }],
+    attributes: [{ name: "Color", options: [color] }],
+  }, []);
+  for (const [color, family] of [
+    ["Stone Grey", "Grey"], ["Lilac", "Purple"], ["Deep Plum", "Purple"], ["Ruby Red", "Red"],
+    ["Rose Brown", "Brown"], ["  pale SAGE ", "Green"], ["Textured Print", "Printed"],
+  ]) {
+    const item = makeProduct(color);
+    const filters = parseShopFilters(new URLSearchParams({ shade: family, fabric: "Chiffon" }));
+    assert.deepEqual(filters.shades, [family]);
+    assert.deepEqual(filterCollectionProducts([item], filters), [item]);
+  }
+  const blues = ["Royal Blue", "Powder Blue", "Sky Blue"].map(makeProduct);
+  assert.equal(new Set(blues.map((item) => item.variants[0].swatch)).size, 3);
+});
+
+test("imported scarf colours match the fabric and shade filters without extra tags", () => {
+  for (const [slug, fabric, color, family, hex] of [
+    ["turkish-lawn", "Turkish Lawn", "Zinc", "Blue", "#197a94"],
+    ["turkish-lawn", "Turkish Lawn", "Orange", "Orange", "#c06739"],
+    ["crinkle-silk", "Silk & satin", "Black Plum", "Purple", "#371725"],
+    ["chiffon", "Chiffon", "Butter Yellow", "Yellow", "#e6cb82"],
+  ]) {
+    const item = normalizeProduct({
+      id: 42, slug, name: color, status: "publish", type: "simple",
+      stock_status: "instock", price: "650", categories: [{ slug }],
+      attributes: [{ name: "Color", options: [color] }],
+    }, []);
+    const filters = parseShopFilters(new URLSearchParams({ shade: family, fabric }));
+    assert.deepEqual(filters.fabrics, [fabric]);
+    assert.deepEqual(filters.shades, [family]);
+    assert.deepEqual(filterCollectionProducts([item], filters), [item]);
+    assert.equal(item.variants[0].swatch, hex);
+  }
+});
 
 const productFixture = (id, slug, color, stockStatus = "in-stock", colorGroup) => ({
   id, source: { provider: "woocommerce", externalId: Number(id.replace(/\D/g, "")) }, slug,

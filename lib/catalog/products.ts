@@ -1,11 +1,13 @@
 export type ProductTabId = "new-in" | "best-sellers" | "occasion";
 
 export type CatalogTab = {
-  id: ProductTabId;
+  id: string;
   label: string;
+  products: CatalogProduct[];
 };
 
 export type CatalogProduct = {
+  sku?: string;
   /** Explicit sibling-product family, never inferred from fabric or title. */
   colorGroup?: string;
   variants?: CatalogVariant[];
@@ -37,6 +39,7 @@ export type CatalogProduct = {
 };
 
 export type CatalogVariant = {
+  sku?: string;
   backorder?: boolean;
   id: string;
   wooId: number | null;
@@ -49,9 +52,3 @@ export type CatalogVariant = {
   purchasable: boolean;
   attributes: { name: string; option: string }[];
 };
-
-export const catalogTabs: CatalogTab[] = [
-  { id: "new-in", label: "New in" },
-  { id: "best-sellers", label: "Best sellers" },
-  { id: "occasion", label: "Occasion" },
-];

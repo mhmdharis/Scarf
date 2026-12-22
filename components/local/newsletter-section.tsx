@@ -12,7 +12,7 @@ export function NewsletterSection() {
       <SiteContainer>
         <div className="grid overflow-hidden rounded-2xl border border-[#e6e0d7] bg-[#f2ede6] lg:grid-cols-[1.2fr_1fr]">
           <div className="flex flex-col justify-center px-(--site-block-space) py-(--site-section-space) lg:px-(--site-section-space)">
-            <p className="flex items-center gap-2 text-(length:--site-text-label) uppercase tracking-[0.12em] text-[#79695f]">
+            <p className="flex items-center gap-2 text-(length:--site-text-label) uppercase tracking-[0.12em] text-[#625348]">
               <span aria-hidden="true" className="h-px w-7 bg-brand-gold" />
               A note from HS by Saman
             </p>
@@ -38,7 +38,7 @@ export function NewsletterSection() {
               {signupUrl ? "Follow along on Instagram" : "Until then, follow along on Instagram"}
               <ArrowUpRight aria-hidden="true" className="size-4" strokeWidth={1.5} />
             </a>
-            <div className="mt-(--site-block-space) flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#ded5ca] pt-3 text-(length:--site-text-label) text-[#7b6d61] [&_span]:flex [&_span]:items-center [&_span]:gap-2 [&_svg]:size-4 [&_svg]:shrink-0">
+            <div className="mt-(--site-block-space) flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#ded5ca] pt-3 text-(length:--site-text-label) text-[#625348] [&_span]:flex [&_span]:items-center [&_span]:gap-2 [&_svg]:size-4 [&_svg]:shrink-0">
               <span><Sparkles aria-hidden="true" strokeWidth={1.4} />First look at new arrivals</span>
               <span><Heart aria-hidden="true" strokeWidth={1.4} />Everyday styling inspiration</span>
             </div>

@@ -10,7 +10,7 @@ type BestSellersGridProps = {
 };
 
 export function BestSellersGrid({ products, bestSellerCount }: BestSellersGridProps) {
-  const title = bestSellerCount === products.length ? "Best Sellers" : bestSellerCount ? "Best Sellers & More" : "Shop Scarves";
+  const title = bestSellerCount === products.length ? "Best Sellers" : bestSellerCount ? "Best Sellers & More" : "Hijabs & accessories";
   return (
     <section
       className="bg-[#fbfaf8] py-(--site-section-space) text-[#26251f]"

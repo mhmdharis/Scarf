@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import {
   ExternalLink,
   Play,
@@ -93,6 +94,11 @@ function ReviewFrame({
       review.platform === "Instagram" ? 900 : 200,
     );
   };
+
+  // Keep video players off the network until someone opens that specific post.
+  if (!interactive) {
+    return <Image src={review.cover} alt="" fill sizes="(min-width: 1024px) 20vw, 255px" className="object-cover" />;
+  }
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#171513]">
@@ -201,7 +207,7 @@ export function SocialReviews({ reviews }: SocialReviewsProps) {
     >
       <SiteContainer>
         <header className="text-center">
-          <p className="font-paragraph text-(length:--site-text-label) uppercase tracking-[0.12em] text-[#77736b]">
+          <p className="font-paragraph text-(length:--site-text-label) uppercase tracking-[0.12em] text-[#615d56]">
             Real people. Real styling.
           </p>
           <h2
@@ -241,7 +247,7 @@ export function SocialReviews({ reviews }: SocialReviewsProps) {
                     </p>
                   </div>
                 </div>
-                <span className="pointer-events-none absolute left-1/2 top-1/2 flex size-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/88 text-[#272620] opacity-100 shadow-lg transition-opacity duration-200 motion-reduce:transition-none sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
+                <span className="pointer-events-none absolute left-1/2 top-1/2 flex size-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/88 text-[#272620] opacity-100 shadow-lg transition-opacity duration-200 motion-reduce:transition-none sm:opacity-85 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
                   <Play aria-hidden="true" className="ml-0.5 size-4" fill="currentColor" />
                 </span>
                 <button
@@ -265,7 +271,7 @@ export function SocialReviews({ reviews }: SocialReviewsProps) {
           ) : null}
         </div>
 
-        <p className="mt-5 text-center font-paragraph text-xs text-[#77736b]">
+        <p className="mt-5 text-center font-paragraph text-xs text-[#615d56]">
           Videos shared publicly by the HS by Saman community on Instagram and TikTok.
         </p>
       </SiteContainer>
@@ -322,7 +328,7 @@ export function SocialReviews({ reviews }: SocialReviewsProps) {
                 <p className="truncate font-heading text-sm font-medium">
                   {activeReview.title}
                 </p>
-                <p className="truncate font-paragraph text-xs text-[#77736b]">
+                <p className="truncate font-paragraph text-xs text-[#615d56]">
                   {activeReview.creator} · {activeReview.platform}
                 </p>
               </div>

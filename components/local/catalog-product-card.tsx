@@ -10,6 +10,7 @@ import type { CatalogProduct } from "@/lib/catalog/products";
 type CatalogProductCardProps = {
   product: CatalogProduct;
   compact?: boolean;
+  eager?: boolean;
   imageSizes?: string;
   onQuickView?: () => void;
 };
@@ -21,6 +22,7 @@ function formatPrice(price: number) {
 export function CatalogProductCard({
   product,
   compact = false,
+  eager = false,
   onQuickView,
   imageSizes = "(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 25vw",
 }: CatalogProductCardProps) {
@@ -65,6 +67,8 @@ export function CatalogProductCard({
                 alt={index === currentImage ? image.alt : ""}
                 fill
                 sizes={imageSizes}
+                loading={eager && index === 0 ? "eager" : "lazy"}
+                fetchPriority={eager && index === 0 ? "high" : undefined}
                 // Let the incoming photo cover the outgoing one before hiding it.
                 className={`object-cover transition-opacity ease-out motion-reduce:transition-none ${
                   index === currentImage
@@ -112,9 +116,9 @@ export function CatalogProductCard({
                 ? "min-h-10 text-(length:--site-text-label) sm:min-h-11"
                 : "min-h-11 text-(length:--site-text-control)"
             }`}
-            aria-label={onQuickView ? `Quick view ${product.name}` : `Explore ${product.name}`}
+            aria-label={onQuickView ? `Quick view ${product.name}` : `View product ${product.name}`}
           >
-            {onQuickView ? "Quick view" : "Explore scarf"}
+            {onQuickView ? "Quick view" : "View product"}
           </button>
         )}
       </div>
@@ -141,7 +145,7 @@ export function CatalogProductCard({
               : "text-(length:--site-text-copy) leading-snug"
           }`}
         >
-          {product.color} <span aria-hidden="true">|</span>{" "}
+          {product.color !== "Original" && <>{product.color} <span aria-hidden="true">|</span>{" "}</>}
           <span className="whitespace-nowrap">{formatPrice(product.price)}</span>
         </p>
         {product.stockStatus === "sold-out" ? (
@@ -156,7 +160,7 @@ export function CatalogProductCard({
         <p
           className="mt-1.5 text-(length:--site-text-label) font-medium leading-snug text-[#66635c]"
         >
-          {product.colorCount} colors available
+          {product.colorCount > 1 ? product.colorCount + " colours available" : null}
         </p>
       </Link>
     </article>

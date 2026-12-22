@@ -154,6 +154,7 @@ export function CheckoutExperience () {
   if (loading)
     return (
       <SiteContainer>
+        <h1 className='sr-only'>Secure checkout</h1>
         <p role='status' className='py-(--site-section-space) text-center text-sm text-[#71695d]'>
           Preparing your secure checkout…
         </p>

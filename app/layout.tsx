@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Figtree, Outfit } from "next/font/google";
 import "./globals.css";
+import { headers } from "next/headers";
+import { isStorefrontHost, siteOrigin } from "@/lib/seo/storefront";
 import { cn } from "@/lib/utils";
 
 const figtree = Figtree({
@@ -13,10 +15,14 @@ const outfit = Outfit({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "HS by Saman — Scarves for every story",
-  description: "Modern scarves and modest essentials for women and girls.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const publicHost = isStorefrontHost((await headers()).get("host"));
+  return {
+    metadataBase: new URL(siteOrigin),
+    title: "HS by Saman",
+    robots: publicHost ? undefined : { index: false, follow: false },
+  };
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

@@ -17,15 +17,15 @@ export function AboutHero() {
         </nav>
         <div className="grid overflow-hidden rounded-[1.75rem] bg-[#f1e9e1] lg:grid-cols-2">
           <div className="flex flex-col justify-center px-(--site-block-space) py-(--site-section-space) lg:px-(--site-section-space)">
-            <p className="text-xs uppercase tracking-[0.2em] text-brand-gold-ink">Meet HS by Saman</p>
+            <p className="text-xs uppercase tracking-[0.2em] text-brand-gold-ink">Our story</p>
             <h1 id="about-title" className="mt-6 max-w-[12ch] text-[clamp(2.8rem,5.4vw,4.5rem)] font-normal leading-[1.04] tracking-[-0.045em]">
-              A little fabric.<br />A lot of you.
+              About HS by Saman
             </h1>
             <p className="mt-6 max-w-md text-base leading-relaxed text-[#756458] sm:text-lg">
               Your scarf is part of how you move through the world. We&#39;re here for the everyday rituals, the special moments, and all the ways you make it your own.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 font-heading text-sm">
-              <Link href="/#signature-scarves-title" className="inline-flex min-h-12 items-center gap-4 rounded-full bg-brand-gold-ink px-6 text-white transition-colors hover:bg-[#604c22]">
+              <Link href="/collections/all" className="inline-flex min-h-12 items-center gap-4 rounded-full bg-brand-gold-ink px-6 text-white transition-colors hover:bg-[#604c22]">
                 Find your scarf <ArrowUpRight aria-hidden="true" className="size-4" />
               </Link>
               <a href="#our-perspective" className="inline-flex min-h-12 items-center gap-2 underline decoration-brand-gold underline-offset-4">

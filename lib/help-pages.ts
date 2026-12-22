@@ -7,7 +7,7 @@ type HelpPage = {
 
 export const helpPages: Record<string, HelpPage> = {
   shipping: {
-    title: "Shipping information",
+    title: "Shipping & cash on delivery",
     intro: "Delivery availability and charges depend on your address. If you’d like us to check before you order, send us your city and postcode.",
     sections: [
       { title: "Before you place your order", text: "Use a complete street address and a phone number the courier can reach. Include an apartment or floor number if it makes the address easier to find. If checkout can’t offer a delivery option for your address, send us your city and postcode so we can check." },
@@ -27,7 +27,7 @@ export const helpPages: Record<string, HelpPage> = {
     action: { label: "Ask about a return or exchange", href: "/pages/contact#contact-message" },
   },
   "care-guide": {
-    title: "Scarf care guide",
+    title: "Hijab care guide",
     intro: "The care label on your scarf comes first. Use these tips for everyday handling and storage, and check with us if the label is missing or unclear.",
     sections: [
       { title: "Check the fabric before washing", text: "Follow the label for water temperature, detergent and drying. If hand-washing is permitted, wash separately the first time, handle the scarf gently and avoid wringing it. For a stubborn mark, check the label before using a stain treatment on the whole scarf." },
@@ -42,6 +42,7 @@ export const helpPages: Record<string, HelpPage> = {
     sections: [
       { title: "When you place an order", text: "We use the contact and delivery details you enter to manage your order, arrange delivery and answer order questions. Order records are managed in WooCommerce. Cash on Delivery orders do not require you to enter card details on this site." },
       { title: "When you message us", text: "We use your reply address and the details in your enquiry to respond. Messages submitted through the website form, when available, are saved in our WordPress inbox. If you contact us on Instagram, that conversation also takes place on Instagram." },
+      { title: "Social videos", text: "Opening a video loads a player from Instagram or TikTok. That platform receives your browser request and may use cookies according to its privacy settings." },
       { title: "Cookies that keep shopping working", text: "The site uses cookies to keep your bag, show your order confirmation and, when customer accounts are available, keep you signed in. For questions about information connected to your order or message, use the contact page." },
     ],
     action: { label: "Contact us about privacy", href: "/pages/contact#contact-message" },

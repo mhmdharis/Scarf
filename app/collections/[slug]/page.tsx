@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { cache } from "react";
+import { StructuredData } from "@/components/local/structured-data";
+import { breadcrumbs, pageMetadata } from "@/lib/seo/storefront";
 import { getCollectionCatalog } from "@/lib/catalog/get-collection-catalog";
 import { SiteHeader } from "@/components/local/site-header";
 import { SiteFooter } from "@/components/local/site-footer";
@@ -10,19 +12,36 @@ import { CollectionShop } from "@/components/local/shop/collection-shop";
 import { CollectionHelp } from "@/components/local/shop/collection-help";
 
 export const dynamic = "force-dynamic";
-const loadCollection = cache(getCollectionCatalog);
+const loadCollection = cache(async (slug: string) => {
+  const catalog = await getCollectionCatalog(slug);
+  if (!catalog) notFound();
+  if (catalog.alias) {
+    const path = "/collections/" + encodeURIComponent(catalog.alias);
+    if (slug === "silk") redirect(path);
+    permanentRedirect(path);
+  }
+  return catalog;
+});
 
-export async function generateMetadata({ params }: PageProps<"/collections/[slug]">): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: PageProps<"/collections/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const collection = (await loadCollection(slug))?.collection;
-  return { title: `${collection?.title ?? "Collection not found"} — HS by Saman`, description: collection?.description };
+  const { collection, products } = await loadCollection(slug);
+  const query = await searchParams;
+  const filtered = ["q", "shade", "fabric", "price", "stock", "page"].some(key => key in query);
+  return pageMetadata({
+    path: "/collections/" + encodeURIComponent(slug),
+    title: collection.title,
+    description: collection.description,
+    image: products[0]?.images[0],
+    noindex: !products.length || filtered,
+  });
 }
 
 export default async function CollectionPage({ params }: PageProps<"/collections/[slug]">) {
   const catalog = await loadCollection((await params).slug);
-  if (!catalog) notFound();
   return (
     <div className="min-h-screen bg-[#fbfaf8] text-[#302a23]">
+      <StructuredData data={breadcrumbs({ name: catalog.label, path: "/collections/" + encodeURIComponent(catalog.collection.slug) })} />
       <SiteHeader />
       <main className="[&_button]:cursor-pointer [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-4 [&_a]:focus-visible:outline-brand-gold-ink [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-offset-4 [&_button]:focus-visible:outline-brand-gold-ink">
         <CollectionHero collection={catalog.collection} links={catalog.links} />

@@ -33,6 +33,6 @@ export function ProductColorLinks({ product, products, disabled = false }: { pro
         </Link>;
       })}
     </div>
-    {products.length === 1 ? <p className="mt-3 text-xs leading-5 text-[#82796a]">Available in this colour.</p> : null}
+    {products.length === 1 ? <p className="mt-3 text-xs leading-5 text-[#65594f]">Available in this colour.</p> : null}
   </nav>;
 }

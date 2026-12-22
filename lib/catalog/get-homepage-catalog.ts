@@ -1,14 +1,19 @@
 import "server-only";
 
-import { catalogTabs } from "@/lib/catalog/products";
-import { getCatalogProducts } from "@/lib/catalog/get-collection-catalog";
+import { cardProduct, getCatalogProducts } from "@/lib/catalog/get-collection-catalog";
+import { collections, productMatchesCollection } from "@/lib/catalog/collections";
 
-/**
- * Homepage shares the same MySQL catalog repository as collection and product pages.
- */
 export async function getHomepageCatalog() {
-  return {
-    tabs: catalogTabs,
-    products: await getCatalogProducts(),
-  };
+  const products = (await getCatalogProducts()).map(cardProduct);
+  const tabs = collections.flatMap(collection => {
+    if (!collection.fabric && !collection.tab) return [];
+    const matches = products.filter(p => p.stockStatus === "in-stock" && productMatchesCollection(p, collection));
+    if (!matches.length) return [];
+    return [{
+      id: collection.slug,
+      label: collection.fabric ?? collection.title,
+      products: matches.slice(0, 8),
+    }];
+  });
+  return { tabs, products };
 }

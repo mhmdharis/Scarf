@@ -1,29 +1,19 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useState } from "react";
 
 import { CatalogProductCard } from "@/components/local/catalog-product-card";
 import { SiteContainer } from "@/components/local/site-container";
 import { SliderControls } from "@/components/local/slider-controls";
 import { useSliderRail } from "@/components/local/use-slider-rail";
 
-import type {
-  CatalogProduct,
-  CatalogTab,
-  ProductTabId,
-} from "@/lib/catalog/products";
+import type { CatalogTab } from "@/lib/catalog/products";
 
-type ProductTabsProps = {
-  tabs: CatalogTab[];
-  products: CatalogProduct[];
-};
-
-export function ProductTabs({ tabs, products }: ProductTabsProps) {
-  const [activeTab, setActiveTab] = useState<ProductTabId>(tabs[0].id);
-  const visibleProducts = useMemo(
-    () => products.filter((product) => product.tabs.includes(activeTab)),
-    [activeTab, products],
-  );
+export function ProductTabs({ tabs }: { tabs: CatalogTab[] }) {
+  const [activeTab, setActiveTab] = useState(tabs[0].id);
+  const tab = tabs.find(item => item.id === activeTab) ?? tabs[0];
+  const visibleProducts = tab.products;
   const { railRef, scroll, canPrevious, canNext } = useSliderRail(visibleProducts.length, activeTab);
 
   const moveTabFocus = (
@@ -106,6 +96,11 @@ export function ProductTabs({ tabs, products }: ProductTabsProps) {
             ))}
           </div>
 
+          <div className="mt-5 text-center">
+            <Link href={"/collections/" + tab.id} className="text-sm text-brand-gold-ink underline underline-offset-4">
+              Shop {tab.label}
+            </Link>
+          </div>
           {visibleProducts.length > 1 ? (
             <SliderControls canPrevious={canPrevious} canNext={canNext} previousLabel="Show previous products" nextLabel="Show next products" onMove={scroll} sideFrom="lg" className="mt-3 lg:absolute lg:inset-x-3 lg:top-[38%] lg:z-40 lg:mt-0 lg:-translate-y-1/2" />
           ) : null}

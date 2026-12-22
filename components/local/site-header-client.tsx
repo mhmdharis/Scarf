@@ -15,7 +15,7 @@ import type { NavigationMenu } from "@/lib/navigation";
 const iconButtonClass =
   "site-icon-control text-[#262521] hover:bg-brand-gold-soft hover:text-brand-gold-ink";
 
-export function SiteHeaderClient() {
+export function SiteHeaderClient({ available }: { available: string[] }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [desktopMenu, setDesktopMenu] = useState<NavigationMenu["id"] | null>(null);
@@ -66,7 +66,7 @@ export function SiteHeaderClient() {
         <div className="hidden min-w-0 justify-self-start lg:block"><BrandLogo /></div>
         <div className="min-w-0 justify-self-center lg:hidden"><BrandLogo /></div>
 
-        <DesktopNavigation activeMenu={desktopMenu} onActiveMenuChange={setDesktopMenu} />
+        <DesktopNavigation available={available} activeMenu={desktopMenu} onActiveMenuChange={setDesktopMenu} />
 
         <div className="flex items-center justify-end lg:gap-0.5" onFocus={() => setDesktopMenu(null)}>
           <span className="hidden lg:block">
@@ -103,7 +103,7 @@ export function SiteHeaderClient() {
         </SiteContainer>
       </div>
 
-      {menuOpen ? <MobileNavigation onClose={closeMobileMenu} /> : null}
+      {menuOpen ? <MobileNavigation available={available} onClose={closeMobileMenu} /> : null}
     </header>
   );
 }

@@ -7,7 +7,7 @@ const heroAlt =
   "Woman wearing an ivory and soft pistachio printed scarf in a sunlit stone courtyard";
 const actionClass = "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border px-2.5 text-center font-heading text-(length:--site-text-control) font-medium leading-tight whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold-ink motion-reduce:transition-none sm:px-3 lg:min-h-10 lg:px-3.5";
 
-export function HeroBanner() {
+export function HeroBanner({ featured }: { featured?: { id: string; label: string } }) {
   return (
     <section
       className="relative isolate h-[calc(100svh-var(--site-header-height))] min-h-[29rem] max-h-[42rem] overflow-hidden bg-[#d8d4c7] sm:min-h-[34rem] sm:max-h-[56rem]"
@@ -32,24 +32,24 @@ export function HeroBanner() {
       <SiteContainer width="full" className="relative flex h-full items-end py-(--site-section-space) sm:items-center">
         <div className="w-full max-w-[25rem] text-left text-[#24231f] sm:max-w-[min(54%,42rem)]">
           <p className="font-heading text-(length:--site-text-label) font-medium uppercase tracking-[0.12em] text-brand-gold-ink">
-            The Botanical Edit · 2026
+            HS by Saman · Pakistan
           </p>
           <h1
             id="hero-title"
             className="mt-3 text-[clamp(1.875rem,8vw,3.125rem)] font-light leading-[1.02] tracking-[-0.04em] sm:mt-4 sm:text-[clamp(2.25rem,5.3vw,4.75rem)]"
           >
-            <span className="block">Light as air.</span>
-            <span className="block">Made to be yours.</span>
+            <span className="block">Hijabs & scarves</span>
+            <span className="block">for every day</span>
           </h1>
           <p className="mt-3 max-w-[44ch] font-paragraph text-(length:--site-text-copy) leading-relaxed text-[#55534d]">
-            Graceful drapes, considered prints, and effortless softness for every day.
+            Find your shade in chiffon, Turkish lawn and crinkle silk.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-2 sm:mt-5">
             <Link
-              href="/collections/new-in"
+              href="/collections/all"
               className={`${actionClass} border-brand-gold-ink bg-brand-gold-ink text-white hover:border-[#604c22] hover:bg-[#604c22]`}
             >
-              Shop new arrivals
+              Shop all hijabs
               <ArrowUpRight
                 aria-hidden="true"
                 className="size-3.5 shrink-0"
@@ -57,10 +57,10 @@ export function HeroBanner() {
               />
             </Link>
             <Link
-              href="/collections/modal"
+              href={featured ? "/collections/" + featured.id : "/style-finder"}
               className={`${actionClass} border-brand-gold-ink/55 bg-white/60 text-[#292822] hover:border-brand-gold-ink hover:bg-white`}
             >
-              Explore modal
+              {featured ? "Explore " + featured.label : "Find your style"}
             </Link>
           </div>
         </div>

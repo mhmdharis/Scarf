@@ -5,12 +5,13 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { navigationMenus, primaryNavigation, type NavigationMenu } from "@/lib/navigation";
+import { visibleNavigation, type NavigationMenu } from "@/lib/navigation";
 import { StorePreferences } from "@/components/local/store-preferences";
 
-type MobileNavigationProps = { onClose: () => void };
+type MobileNavigationProps = { available: string[]; onClose: () => void };
 
-export function MobileNavigation({ onClose }: MobileNavigationProps) {
+export function MobileNavigation({ available, onClose }: MobileNavigationProps) {
+  const { navigationMenus, primaryNavigation } = visibleNavigation(available);
   const [activePanel, setActivePanel] = useState<NavigationMenu["id"] | null>(null);
   const [activeGroupIndex, setActiveGroupIndex] = useState<number | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);

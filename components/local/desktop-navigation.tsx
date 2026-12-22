@@ -3,14 +3,15 @@ import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 
 import { SiteContainer } from "@/components/local/site-container";
-import { navigationMenus, primaryNavigation, type NavigationMenu } from "@/lib/navigation";
+import { visibleNavigation, type NavigationMenu } from "@/lib/navigation";
 
-type DesktopNavigationProps = {
+type DesktopNavigationProps = { available: string[];
   activeMenu: NavigationMenu["id"] | null;
   onActiveMenuChange: (menu: NavigationMenu["id"] | null) => void;
 };
 
-export function DesktopNavigation({ activeMenu, onActiveMenuChange }: DesktopNavigationProps) {
+export function DesktopNavigation({ available, activeMenu, onActiveMenuChange }: DesktopNavigationProps) {
+  const { navigationMenus, primaryNavigation } = visibleNavigation(available);
   const selectedMenu = navigationMenus.find((menu) => menu.id === activeMenu);
 
   return (
@@ -55,7 +56,7 @@ export function DesktopNavigation({ activeMenu, onActiveMenuChange }: DesktopNav
             <div className="grid content-start gap-8 border-r border-[#ebe8e2] pr-8 xl:grid-cols-2 xl:gap-10 xl:pr-12">
               {selectedMenu.groups.map((group) => (
                 <div key={group.label}>
-                  <p className="text-(length:--site-text-label) font-medium uppercase tracking-[0.15em] text-[#817d75]">{group.label}</p>
+                  <p className="text-(length:--site-text-label) font-medium uppercase tracking-[0.15em] text-[#655e52]">{group.label}</p>
                   <ul className="mt-4 space-y-2.5">
                     {group.links.map((link) => (
                       <li key={link.label}>

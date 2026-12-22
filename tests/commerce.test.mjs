@@ -57,3 +57,24 @@ test("cart requests require same origin and bounded integer quantities", () => {
   for (const value of [0, -1, 1.2, "2", 100, null]) assert.ok(!validQuantity(value));
   for (const value of [1, 2, 99]) assert.ok(validQuantity(value));
 });
+
+test("proxied cart writes use the public HTTPS host instead of the Next.js listener", () => {
+  const origin = "https://store.example.com";
+  for (const method of ["POST", "PATCH", "DELETE"]) {
+    for (const host of ["store.example.com", "STORE.EXAMPLE.COM:443"]) {
+      assert.ok(sameOrigin(new Request("http://0.0.0.0:3000/api/cart", { method, headers: { host, origin } })));
+    }
+  }
+  assert.ok(sameOrigin(new Request("https://localhost:3000/api/cart", {
+    method: "POST", headers: { host: "store.example.com:8443", origin: "https://store.example.com:8443" },
+  })));
+});
+
+test("proxy handling rejects foreign, missing and internal origins even with forwarded headers", () => {
+  for (const origin of [undefined, "null", "http://0.0.0.0:3000", "http://store.example.com",
+    "https://store.example.com:8443", "https://store.example.com.other.test", "https://other.test"]) {
+    const headers = new Headers({ host: "store.example.com", "x-forwarded-host": "other.test", "x-forwarded-proto": "https" });
+    if (origin) headers.set("origin", origin);
+    assert.equal(sameOrigin(new Request("http://0.0.0.0:3000/api/cart", { method: "POST", headers })), false, origin);
+  }
+});

@@ -28,7 +28,7 @@ export function BrandLogo({ variant = "header" }: BrandLogoProps) {
         fill
         unoptimized
         loading={isFooter ? "lazy" : "eager"}
-        className={cn("object-contain", isFooter ? "scale-[1.11]" : "drop-shadow-[0_0_0_var(--brand-gold-ink)]")}
+        className="scale-[1.11] object-contain"
       />
     </Link>
   );

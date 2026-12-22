@@ -15,7 +15,7 @@ import type { NavigationMenu } from "@/lib/navigation";
 const iconButtonClass =
   "site-icon-control text-[#262521] hover:bg-brand-gold-soft hover:text-brand-gold-ink";
 
-export function SiteHeaderClient({ available, account }: { available: string[]; account: boolean }) {
+export function SiteHeaderClient({ available, account, hasCart }: { available: string[]; account: boolean; hasCart: boolean }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [desktopMenu, setDesktopMenu] = useState<NavigationMenu["id"] | null>(null);
@@ -73,8 +73,7 @@ export function SiteHeaderClient({ available, account }: { available: string[]; 
           </button>
         </div>
 
-        <div className="hidden min-w-0 justify-self-start lg:block"><BrandLogo /></div>
-        <div className="min-w-0 justify-self-center lg:hidden"><BrandLogo /></div>
+        <div className="min-w-0 justify-self-center lg:justify-self-start"><BrandLogo /></div>
 
         <DesktopNavigation available={available} activeMenu={desktopMenu} onActiveMenuChange={menu => { if (menu) setSearchOpen(false); setDesktopMenu(menu); }} />
 
@@ -97,7 +96,7 @@ export function SiteHeaderClient({ available, account }: { available: string[]; 
           {account && <span className="hidden lg:block">
             <Link href="/account" prefetch={false} className={iconButtonClass} aria-label="My Account"><UserRound aria-hidden="true" className="size-4" /></Link>
           </span>}
-          <CartBagLink className={iconButtonClass} />
+          <CartBagLink hasCart={hasCart} className={iconButtonClass} />
         </div>
       </SiteContainer>
 

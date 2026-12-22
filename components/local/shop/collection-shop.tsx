@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Columns2, Grid2X2, Search, SlidersHorizontal, X, SearchX } from "lucide-react";
@@ -20,6 +20,14 @@ export function CollectionShop({ products, collection }: { products: CollectionP
   const [selectedProduct, setSelectedProduct] = useState<CollectionProduct | null>(null);
   const filters = parseShopFilters(new URLSearchParams(searchParams.toString()));
   const filtered = filterCollectionProducts(products, filters);
+  // Separate hydration boundaries keep every link in the server HTML while
+  // React can prioritise the row containing a tapped card.
+  const batchSize = 8;
+  const sizes = !dense
+    ? "(min-width: 1920px) 25vw, (min-width: 1536px) 33vw, 50vw"
+    : sidebar
+      ? "(min-width: 2400px) 17vw, (min-width: 1920px) 20vw, (min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw"
+      : "(min-width: 1920px) 17vw, (min-width: 1536px) 20vw, (min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw";
   const chips = [
     ...filters.fabrics.map((value) => ({ key: "fabric", value, label: value === "Other" ? "Other items" : value, multiple: true })),
     ...filters.shades.map((value) => ({ key: "shade", value, label: value, multiple: true })),
@@ -78,7 +86,20 @@ export function CollectionShop({ products, collection }: { products: CollectionP
         <div className={`grid items-start gap-8 ${sidebar ? "lg:grid-cols-[205px_minmax(0,1fr)] lg:gap-9" : "grid-cols-1"}`}>
           <aside id="desktop-collection-filters" aria-label="Filter products" className={sidebar ? "hidden lg:block" : "hidden"}><CollectionFilters products={products} filters={filters} onChange={updateFilter} prefix="desktop" /></aside>
           <div className="min-w-0">
-            {filtered.length ? <div className={`grid grid-cols-2 gap-x-3 gap-y-(--site-block-space) sm:gap-x-5 [&>article]:[content-visibility:auto] [&>article]:[contain-intrinsic-block-size:auto_20rem] ${dense ? sidebar ? "md:grid-cols-3 xl:grid-cols-4 min-[120rem]:grid-cols-5 min-[150rem]:grid-cols-6" : "md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 min-[120rem]:grid-cols-6" : "sm:grid-cols-2 2xl:grid-cols-3 min-[120rem]:grid-cols-4"}`}>{filtered.map((product, index) => <CatalogProductCard eager={index === 0} key={product.id} product={product} compact imageSizes={!dense ? "(min-width: 1920px) 25vw, (min-width: 1536px) 33vw, 50vw" : sidebar ? "(min-width: 2400px) 17vw, (min-width: 1920px) 20vw, (min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw" : "(min-width: 1920px) 17vw, (min-width: 1536px) 20vw, (min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw"} onQuickView={() => setSelectedProduct(product)} />)}</div> : <div className="flex min-h-80 flex-col items-center justify-center rounded-xl border border-dashed border-brand-gold-line bg-white px-5 py-12 text-center"><SearchX aria-hidden="true" className="size-8 text-brand-gold-ink" strokeWidth={1.3} /><h2 className="mt-5 text-2xl font-light">{products.length ? "Nothing matches these filters" : "No items here yet"}</h2><p className="mt-3 max-w-sm text-sm leading-6 text-[#71695d]">{products.length ? "Try a different shade, fabric or price, or clear your filters to explore the collection again." : (collection.emptyMessage ?? "There are no products in this collection yet. You can still browse all available scarves.")}</p>{products.length ? <button type="button" onClick={clearFilters} className="mt-6 min-h-11 rounded-full bg-brand-gold-ink px-6 text-sm text-white">Clear filters</button> : <Link href="/collections/all" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-brand-gold-ink px-6 text-sm text-white">Explore all products</Link>}</div>}
+            {filtered.length ? <div className={`grid grid-cols-2 gap-x-3 gap-y-(--site-block-space) sm:gap-x-5 [&>article]:[content-visibility:auto] [&>article]:[contain-intrinsic-block-size:auto_20rem] ${dense ? sidebar ? "md:grid-cols-3 xl:grid-cols-4 min-[120rem]:grid-cols-5 min-[150rem]:grid-cols-6" : "md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 min-[120rem]:grid-cols-6" : "sm:grid-cols-2 2xl:grid-cols-3 min-[120rem]:grid-cols-4"}`}>{Array.from({ length: Math.ceil(filtered.length / batchSize) }, (_, batch) => (
+              <Suspense key={batch}>
+                {filtered.slice(batch * batchSize, (batch + 1) * batchSize).map((product, index) => (
+                  <CatalogProductCard
+                    key={product.id}
+                    eager={batch === 0 && index === 0}
+                    product={product}
+                    compact
+                    imageSizes={sizes}
+                    onQuickView={() => setSelectedProduct(product)}
+                  />
+                ))}
+              </Suspense>
+            ))}</div> : <div className="flex min-h-80 flex-col items-center justify-center rounded-xl border border-dashed border-brand-gold-line bg-white px-5 py-12 text-center"><SearchX aria-hidden="true" className="size-8 text-brand-gold-ink" strokeWidth={1.3} /><h2 className="mt-5 text-2xl font-light">{products.length ? "Nothing matches these filters" : "No items here yet"}</h2><p className="mt-3 max-w-sm text-sm leading-6 text-[#71695d]">{products.length ? "Try a different shade, fabric or price, or clear your filters to explore the collection again." : (collection.emptyMessage ?? "There are no products in this collection yet. You can still browse all available scarves.")}</p>{products.length ? <button type="button" onClick={clearFilters} className="mt-6 min-h-11 rounded-full bg-brand-gold-ink px-6 text-sm text-white">Clear filters</button> : <Link href="/collections/all" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-brand-gold-ink px-6 text-sm text-white">Explore all products</Link>}</div>}
             {filtered.length ? <p className="mt-(--site-block-space) text-center text-(length:--site-text-label) text-[#655b50]">You’re viewing all {filtered.length} {filtered.length === 1 ? "item" : "items"} in this selection.</p> : null}
           </div>
         </div>

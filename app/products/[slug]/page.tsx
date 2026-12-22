@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -57,9 +58,13 @@ export default async function ProductPage(props: Props) {
             <Link prefetch={false} href={parent.path}>{parent.name}</Link><ChevronRight aria-hidden="true" className="size-3" />
             <span aria-current="page" className="text-[#302a23]">{product.name}</span>
           </nav>
-          <ProductDetails key={`${product.id}:${variant.id}`} product={product} colors={colors} variant={variant} ready={commerceReady()} />
+          <Suspense key={`${product.id}:${variant.id}`}>
+            <ProductDetails product={product} colors={colors} variant={variant} ready={commerceReady()} />
+          </Suspense>
         </SiteContainer>
-        <RelatedScarves products={relatedProducts(product, catalog).map(cardProduct)} />
+        <Suspense>
+          <RelatedScarves products={relatedProducts(product, catalog).map(cardProduct)} />
+        </Suspense>
       </main>
       <SiteFooter />
     </div>

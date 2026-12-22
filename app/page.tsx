@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { pageMetadata, siteOrigin, siteUrl, brand } from "@/lib/seo/storefront";
 import { footerSocials } from "@/lib/footer";
 import { StructuredData } from "@/components/local/structured-data";
@@ -46,15 +47,16 @@ export default async function Home() {
             </Link>
           </SiteContainer>
         </section>
-        {catalog.tabs.length > 0 && <ProductTabs tabs={catalog.tabs} />}
+        {/* Each section can hydrate independently when the shopper interacts. */}
+        {catalog.tabs.length > 0 && <Suspense><ProductTabs tabs={catalog.tabs} /></Suspense>}
         {catalog.featured.length ? (
-          <BestSellersGrid products={catalog.featured} bestSellers={catalog.bestSellers} />
+          <Suspense><BestSellersGrid products={catalog.featured} bestSellers={catalog.bestSellers} /></Suspense>
         ) : null}
         {catalog.looks.length ? (
-          <ShopTheLook products={catalog.looks} />
+          <Suspense><ShopTheLook products={catalog.looks} /></Suspense>
         ) : null}
-        <SocialReviews reviews={socialReviews} />
-        <NewsletterSection />
+        <Suspense><SocialReviews reviews={socialReviews} /></Suspense>
+        <Suspense><NewsletterSection /></Suspense>
       </main>
       <SiteFooter />
     </div>

@@ -286,7 +286,7 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
           </div>
         </details>
       </div>
-      <div className='fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-brand-gold-line bg-[#fbfaf8]/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md md:hidden'>
+      <div className='fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-brand-gold-line bg-[#fbfaf8] px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 md:hidden'>
         <div className='min-w-0'>
           <p className='truncate text-xs text-[#71695d]'>{added ? 'Added to bag' : variant.label === 'Original' ? product.name : variant.label}</p>
           <p className='mt-1 font-heading text-sm'>{price}</p>

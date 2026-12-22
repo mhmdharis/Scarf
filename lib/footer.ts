@@ -2,7 +2,7 @@ export const footerGroups = [
   {
     title: "Find your scarf",
     links: [
-      { label: "Shop all scarves", href: "/collections/all" },
+      { label: "Shop all products", href: "/collections/all" },
       { label: "New arrivals", href: "/collections/new-in" },
       { label: "Best sellers", href: "/collections/best-sellers" },
       { label: "Chiffon", href: "/collections/chiffon" },

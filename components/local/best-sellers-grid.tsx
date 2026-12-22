@@ -6,11 +6,11 @@ import type { CatalogProduct } from "@/lib/catalog/products";
 
 type BestSellersGridProps = {
   products: CatalogProduct[];
-  bestSellerCount: number;
+  bestSellers: boolean;
 };
 
-export function BestSellersGrid({ products, bestSellerCount }: BestSellersGridProps) {
-  const title = bestSellerCount === products.length ? "Best Sellers" : bestSellerCount ? "Best Sellers & More" : "Hijabs & accessories";
+export function BestSellersGrid({ products, bestSellers }: BestSellersGridProps) {
+  const title = bestSellers ? "Best sellers" : "Our picks";
   return (
     <section
       className="bg-[#fbfaf8] py-(--site-section-space) text-[#26251f]"
@@ -42,11 +42,11 @@ export function BestSellersGrid({ products, bestSellerCount }: BestSellersGridPr
         </div>
 
         <div className="mt-(--site-block-space) flex justify-center">
-          <Link
-            href={bestSellerCount ? "/collections/best-sellers" : "/collections/all"}
+          <Link prefetch={false}
+            href={bestSellers ? "/collections/best-sellers" : "/collections/all"}
             className="inline-flex min-h-11 items-center justify-center rounded-md border border-brand-gold px-4 font-heading text-(length:--site-text-control) font-medium uppercase tracking-[0.14em] text-[#292823] transition-colors hover:bg-brand-gold-ink hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-gold-ink"
           >
-            {bestSellerCount && bestSellerCount < products.length ? "View best sellers" : "View all"}
+            {bestSellers ? "Shop best sellers" : "Shop all products"}
           </Link>
         </div>
       </SiteContainer>

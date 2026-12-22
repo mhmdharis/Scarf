@@ -22,22 +22,34 @@ export function DesktopNavigation({ available, activeMenu, onActiveMenuChange }:
             <li
               key={item.label}
               className="relative flex h-full items-stretch"
-              onMouseEnter={() => onActiveMenuChange(item.menuId ?? null)}
+              onPointerEnter={event => { if (event.pointerType === "mouse" && !item.menuId) onActiveMenuChange(null); }}
             >
               {item.menuId ? (
-                <button
-                  type="button"
-                  aria-expanded={activeMenu === item.menuId}
-                  aria-controls={`desktop-menu-${item.menuId}`}
-                  onFocus={() => onActiveMenuChange(item.menuId ?? null)}
-                  onClick={() => onActiveMenuChange(item.menuId ?? null)}
-                  className={`relative flex h-full items-center px-1.5 text-(length:--site-text-control) font-medium uppercase tracking-[0.09em] transition-colors after:absolute after:inset-x-1.5 after:bottom-4 after:h-px after:origin-left after:bg-brand-gold after:transition-transform xl:px-3.5 xl:after:inset-x-3.5 ${activeMenu === item.menuId ? "after:scale-x-100" : "after:scale-x-0 hover:after:scale-x-100"}`}
-                >
-                  {item.label}
-                  <ChevronDown aria-hidden="true" className={`ml-1 size-3 transition-transform duration-200 ${activeMenu === item.menuId ? "rotate-180" : ""}`} strokeWidth={1.4} />
-                </button>
+                <div className="flex items-stretch">
+                  <Link prefetch={false} href={item.href} onMouseEnter={() => onActiveMenuChange(item.menuId ?? null)} onClick={() => onActiveMenuChange(null)}
+                    onFocus={() => onActiveMenuChange(null)}
+                    className="flex items-center pl-2 text-(length:--site-text-control) font-medium uppercase tracking-[0.09em] hover:text-brand-gold-ink">
+                    {item.label}
+                  </Link>
+                  <button
+                    type="button"
+                    aria-expanded={activeMenu === item.menuId}
+                    aria-controls={activeMenu === item.menuId ? `desktop-menu-${item.menuId}` : undefined}
+                    aria-label={item.label + " menu"}
+                    onClick={() => onActiveMenuChange(activeMenu === item.menuId ? null : item.menuId ?? null)}
+                    onKeyDown={event => {
+                      if (event.key === "ArrowDown") {
+                        event.preventDefault();
+                        onActiveMenuChange(item.menuId ?? null);
+                        requestAnimationFrame(() => document.querySelector<HTMLElement>(`#desktop-menu-${item.menuId} a`)?.focus());
+                      }
+                    }}
+                    className="flex min-w-8 items-center justify-center hover:text-brand-gold-ink">
+                    <ChevronDown aria-hidden="true" className={`size-4 transition-transform ${activeMenu === item.menuId ? "rotate-180" : ""}`} strokeWidth={1.4} />
+                  </button>
+                </div>
               ) : (
-                <Link
+                <Link prefetch={false}
                   href={item.href}
                   onFocus={() => onActiveMenuChange(null)}
                   className={`relative flex h-full items-center px-1.5 text-(length:--site-text-control) font-medium uppercase tracking-[0.09em] after:absolute after:inset-x-1.5 after:bottom-4 after:h-px after:origin-left after:scale-x-0 after:bg-brand-gold after:transition-transform hover:after:scale-x-100 xl:px-3.5 xl:after:inset-x-3.5 ${item.accent ? "text-[#b2332d]" : "text-[#37352f]"}`}
@@ -60,7 +72,7 @@ export function DesktopNavigation({ available, activeMenu, onActiveMenuChange }:
                   <ul className="mt-4 space-y-2.5">
                     {group.links.map((link) => (
                       <li key={link.label}>
-                        <Link href={link.href} onClick={() => onActiveMenuChange(null)} className="inline-flex font-paragraph text-[0.95rem] text-[#2f2d28] transition-colors hover:text-brand-gold-ink">
+                        <Link prefetch={false} href={link.href} onClick={() => onActiveMenuChange(null)} className="inline-flex font-paragraph text-[0.95rem] text-[#2f2d28] transition-colors hover:text-brand-gold-ink">
                           {link.label}
                         </Link>
                       </li>
@@ -72,7 +84,7 @@ export function DesktopNavigation({ available, activeMenu, onActiveMenuChange }:
 
             <div className="grid grid-cols-3 gap-3.5 xl:gap-5">
               {selectedMenu.promos.map((promo) => (
-                <Link key={promo.label} href={promo.href} onClick={() => onActiveMenuChange(null)} className="image-hover-trigger relative aspect-[6/5] max-h-96 overflow-hidden bg-[#e9e5df] text-white">
+                <Link prefetch={false} key={promo.label} href={promo.href} onClick={() => onActiveMenuChange(null)} className="image-hover-trigger relative aspect-[6/5] max-h-96 overflow-hidden bg-[#e9e5df] text-white">
                   <Image src={promo.image} alt={promo.imageAlt} fill sizes="24vw" className="image-hover-zoom object-cover [--image-hover-scale:1.035]" />
                   <span className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-transparent" />
                   <span className="absolute inset-x-0 bottom-0 p-4 xl:p-5">

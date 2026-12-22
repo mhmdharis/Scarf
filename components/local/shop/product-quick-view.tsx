@@ -34,7 +34,7 @@ export function ProductQuickView({ product, onClose }: { product: CollectionProd
             {product.color !== "Original" && <><dt>Shade</dt><dd>{product.color}</dd></>}
             <dt>Availability</dt><dd>{product.stockStatus === "in-stock" ? "In stock" : "Sold out"}</dd>
           </dl>
-          <p className="mt-5 text-sm leading-6 text-[#71695d]">See all photos, product details and available options.</p>
+          <p className="mt-5 text-sm leading-6 text-[#71695d]">Open the product page for details and ordering.</p>
           <Link href={`/products/${product.slug}`} className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-md bg-brand-gold-ink px-4 font-heading text-sm text-white hover:bg-[#604c22]">View product<ArrowUpRight aria-hidden="true" className="size-4" /></Link>
         </div>
       </div>

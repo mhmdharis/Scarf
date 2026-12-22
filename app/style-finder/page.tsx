@@ -1,11 +1,11 @@
-import { navigationPaths } from "@/lib/catalog/get-collection-catalog";
+import { getCatalogProducts } from "@/lib/catalog/get-collection-catalog";
 import { pageMetadata } from "@/lib/seo/storefront";
 
 import { SiteContainer } from "@/components/local/site-container";
 import { SiteFooter } from "@/components/local/site-footer";
 import { SiteHeader } from "@/components/local/site-header";
 import { StyleFinder } from "@/components/local/style-finder";
-import { readStyleAnswers, styleResultPath } from "@/lib/style-finder";
+import { styleMatches, readStyleAnswers, styleResultPath } from "@/lib/style-finder";
 
 const intro = "Answer three questions for a hijab suggestion, a colour palette and a tip for styling your look.";
 
@@ -28,7 +28,7 @@ export default async function StyleFinderPage({ searchParams }: PageProps<"/styl
             <h1 className="font-heading text-[clamp(2.35rem,6vw,4rem)] font-light leading-none tracking-tight">Hijab Style Finder</h1>
             <p className="mx-auto mt-3 max-w-[43ch] leading-relaxed text-[#6a5b50] sm:text-lg">{intro}</p>
           </header>
-          <StyleFinder key={answers ? styleResultPath(answers) : "quiz"} available={await navigationPaths()} initialAnswers={answers} />
+          <StyleFinder key={answers ? styleResultPath(answers) : "quiz"} matches={styleMatches(await getCatalogProducts())} initialAnswers={answers} />
         </SiteContainer>
       </main>
       <SiteFooter />

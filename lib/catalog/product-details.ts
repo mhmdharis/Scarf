@@ -13,7 +13,7 @@ const fabricStories: Record<Fabric, string> = {
 
 export function productStory(product: CollectionProduct) { return product.description || product.shortDescription || fabricStories[product.fabric]; }
 export function relatedProducts(product: CollectionProduct, catalog: CollectionProduct[]) {
-  return catalog.filter((item) => item.id !== product.id)
+  return catalog.filter((item) => item.id !== product.id && item.stockStatus === "in-stock")
     .sort((a, b) => Number(b.fabric === product.fabric) - Number(a.fabric === product.fabric))
     .slice(0, 4);
 }

@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: PageProps<"/pages/[slug]">): 
 }
 
 function PageAction({ href, label }: { href: string; label: string }) {
-  return <Link href={href} className="inline-flex min-h-11 items-center gap-3 font-heading text-sm text-brand-gold-ink underline underline-offset-4">
+  return <Link prefetch={false} href={href} className="inline-flex min-h-11 items-center gap-3 font-heading text-sm text-brand-gold-ink underline underline-offset-4">
     {label}<ArrowRight aria-hidden="true" className="size-4" />
   </Link>;
 }
@@ -64,7 +64,7 @@ export default async function ContentPage({ params }: PageProps<"/pages/[slug]">
           </header>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {lookbooks.map((lookbook) => (
-              <Link key={lookbook.slug} href={`/pages/${lookbook.slug}`} className="image-hover-trigger overflow-hidden rounded-xl border border-brand-gold-line bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-gold-ink">
+              <Link prefetch={false} key={lookbook.slug} href={`/pages/${lookbook.slug}`} className="image-hover-trigger overflow-hidden rounded-xl border border-brand-gold-line bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-gold-ink">
                 <div className="relative aspect-[4/5] overflow-hidden bg-brand-gold-soft"><Image src={lookbook.image} alt={lookbook.imageAlt} fill sizes="(min-width: 1024px) 31vw, (min-width: 640px) 47vw, 94vw" className="image-hover-zoom object-cover" /></div>
                 <div className="p-5"><h2 className="font-heading text-2xl">{lookbook.title}</h2><p className="mt-2 leading-6 text-[#686057]">{lookbook.description}</p></div>
               </Link>
@@ -75,7 +75,7 @@ export default async function ContentPage({ params }: PageProps<"/pages/[slug]">
             <Image src={edit.image} alt={edit.imageAlt} fill sizes="(min-width: 1024px) 47vw, 94vw" className="object-cover" />
           </div>
           <div className="lg:order-2">
-            <Link href="/pages/lookbooks" className="inline-flex min-h-11 items-center text-sm text-brand-gold-ink underline underline-offset-4">All lookbooks</Link>
+            <Link prefetch={false} href="/pages/lookbooks" className="inline-flex min-h-11 items-center text-sm text-brand-gold-ink underline underline-offset-4">All lookbooks</Link>
             <h1 className="mt-2 font-heading text-4xl tracking-tight sm:text-6xl">{edit.title}</h1>
             <p className="mt-4 leading-7 text-[#686057]">{edit.description}</p>
             <ArticleSections sections={edit.sections} />

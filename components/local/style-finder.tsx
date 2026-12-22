@@ -6,7 +6,7 @@ import Link from "next/link";
 import { type FormEvent, type Ref, useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
-import { getStyleResult, readStyleAnswers, styleFinderPath, styleQuestions, styleResultPath, type StyleAnswers } from "@/lib/style-finder";
+import { getStyleResult, readStyleAnswers, styleFinderPath, styleQuestions, styleResultPath, type StyleAnswers, type StyleMatches } from "@/lib/style-finder";
 
 const focusClass = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-gold-ink";
 const buttonClass = `inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors motion-reduce:transition-none ${focusClass}`;
@@ -61,7 +61,7 @@ function StyleResult({ answers, look, headingRef, onRestart }: StyleResultProps)
 
   return (
     <div className="flex flex-col justify-center">
-      <p className="text-xs font-semibold tracking-[0.16em] text-brand-gold-ink uppercase">Your style match</p>
+      <p className="text-xs font-semibold tracking-[0.16em] text-brand-gold-ink uppercase">{look.href ? "Your style match" : "No exact match in stock"}</p>
       <h2 ref={headingRef} tabIndex={-1} className={`${headingClass} mt-2 text-4xl leading-tight lg:text-5xl`}>{look.name}</h2>
       <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 border-y border-[#ece2d7] py-3.5">
         <Swatches colours={palette.swatches} />
@@ -70,7 +70,10 @@ function StyleResult({ answers, look, headingRef, onRestart }: StyleResultProps)
       <h3 className="mt-5 font-semibold text-[#4d3729]">How to wear it</h3>
       <p className="mt-1 max-w-[47ch] leading-relaxed text-[#6a5b50]">{look.tip}</p>
       <div className="mt-6 flex flex-wrap gap-2.5">
-        <Link href={look.collection.href} className={primaryClass}>
+        {look.href && <Link prefetch={false} href={look.href} className={primaryClass}>
+          View this hijab<ArrowUpRight aria-hidden="true" className="size-4" />
+        </Link>}
+        <Link prefetch={false} href={look.collection.href} className={secondaryClass}>
           {look.collection.label}<ArrowUpRight aria-hidden="true" className="size-4" />
         </Link>
         <button type="button" onClick={shareLook} className={secondaryClass}>
@@ -88,7 +91,7 @@ function StyleResult({ answers, look, headingRef, onRestart }: StyleResultProps)
   );
 }
 
-export function StyleFinder({ initialAnswers, available }: { initialAnswers: StyleAnswers | null; available: string[] }) {
+export function StyleFinder({ initialAnswers, matches }: { initialAnswers: StyleAnswers | null; matches: StyleMatches }) {
   const questionCount = styleQuestions.length;
   const [step, setStep] = useState(initialAnswers ? questionCount : 0);
   const [answers, setAnswers] = useState<Partial<StyleAnswers>>(initialAnswers ?? {});
@@ -96,10 +99,7 @@ export function StyleFinder({ initialAnswers, available }: { initialAnswers: Sty
   const focusHeading = useRef(false);
   const question = styleQuestions[step];
   const resultAnswers = question ? null : readStyleAnswers(answers);
-  const result = resultAnswers ? getStyleResult(resultAnswers) : null;
-  const look = result && !available.includes(result.collection.href)
-    ? { ...result, collection: { label: "Explore available hijabs", href: "/collections/all" } }
-    : result;
+  const look = resultAnswers ? getStyleResult(resultAnswers, matches) : null;
 
   useEffect(() => {
     if (!focusHeading.current) return;
@@ -139,7 +139,7 @@ export function StyleFinder({ initialAnswers, available }: { initialAnswers: Sty
           alt={look?.imageAlt ?? "Woman styling a cocoa hijab with a cream blouse"}
           fill
           sizes="(min-width: 1152px) 480px, (min-width: 768px) 41vw, 94vw"
-          className={cn("object-cover", look ? "object-[center_32%]" : "object-[67%_31%]")}
+          className={look ? "object-contain" : "object-cover object-[67%_31%]"}
         />
       </div>
 

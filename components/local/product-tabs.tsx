@@ -42,7 +42,7 @@ export function ProductTabs({ tabs }: { tabs: CatalogTab[] }) {
             id="signature-scarves-title"
             className="font-heading text-(length:--site-title-section) font-medium uppercase leading-tight tracking-[0.1em]"
           >
-            Signature Scarves
+            Shop by collection
           </h2>
           <span
             aria-hidden="true"
@@ -53,7 +53,7 @@ export function ProductTabs({ tabs }: { tabs: CatalogTab[] }) {
         <div
           className="mt-3 flex flex-wrap items-center justify-center gap-x-1 sm:mt-4 sm:gap-x-1.5"
           role="tablist"
-          aria-label="Shop scarves by collection"
+          aria-label="Shop by collection"
         >
           {tabs.map((tab, index) => (
             <button
@@ -97,12 +97,12 @@ export function ProductTabs({ tabs }: { tabs: CatalogTab[] }) {
           </div>
 
           <div className="mt-5 text-center">
-            <Link href={"/collections/" + tab.id} className="text-sm text-brand-gold-ink underline underline-offset-4">
+            <Link prefetch={false} href={"/collections/" + tab.id} className="inline-flex min-h-11 items-center text-sm text-brand-gold-ink underline underline-offset-4">
               Shop {tab.label}
             </Link>
           </div>
           {visibleProducts.length > 1 ? (
-            <SliderControls canPrevious={canPrevious} canNext={canNext} previousLabel="Show previous products" nextLabel="Show next products" onMove={scroll} sideFrom="lg" className="mt-3 lg:absolute lg:inset-x-3 lg:top-[38%] lg:z-40 lg:mt-0 lg:-translate-y-1/2" />
+            <SliderControls canPrevious={canPrevious} canNext={canNext} previousLabel="Show previous products" nextLabel="Show next products" onMove={scroll} sideFrom="lg" className={`mt-3 lg:absolute lg:inset-x-3 lg:top-[38%] lg:z-40 lg:mt-0 lg:-translate-y-1/2 ${!canPrevious && !canNext ? "invisible" : ""}`} />
           ) : null}
         </div>
       </SiteContainer>

@@ -159,7 +159,7 @@ export function refreshClassification(product: CollectionProduct): CollectionPro
   return {
     ...product,
     fabric: fabricFor(product.taxonomySlugs ?? [], product.fabric),
-    shade: matchSwatch(product.color)?.family ?? product.shade,
+    shade: product.color === "Original" ? "" : matchSwatch(product.color)?.family ?? product.shade,
   };
 }
 

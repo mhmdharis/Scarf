@@ -272,7 +272,7 @@ export function SocialReviews({ reviews }: SocialReviewsProps) {
         </div>
 
         <p className="mt-5 text-center font-paragraph text-xs text-[#615d56]">
-          Videos shared publicly by the HS by Saman community on Instagram and TikTok.
+          Illustrative covers. Open a video to see the original Instagram or TikTok post.
         </p>
       </SiteContainer>
 

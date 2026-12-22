@@ -17,5 +17,5 @@ export function CartBagLink({ className }: { className: string }) {
     refresh();
     return () => { active = false; window.removeEventListener("hs:cart-updated", update); window.removeEventListener("focus", refresh); };
   }, []);
-  return <Link href="/cart" className={className + " relative"} aria-label={count === null ? "Shopping bag" : `Shopping bag, ${count} items`}><ShoppingBag aria-hidden="true" className="size-[1.18rem]" strokeWidth={1.4} />{count !== null ? <span className="absolute right-0.5 top-1.5 flex min-w-[1.05rem] items-center justify-center rounded-full bg-brand-gold-ink px-1 font-paragraph text-[0.58rem] leading-[1.05rem] text-white">{count}</span> : null}</Link>;
+  return <Link prefetch={false} href="/cart" className={className + " relative"} aria-label={count === null ? "Shopping bag" : `Shopping bag, ${count} items`}><ShoppingBag aria-hidden="true" className="size-[1.18rem]" strokeWidth={1.4} />{count !== null ? <span className="absolute right-0.5 top-1.5 flex min-w-[1.05rem] items-center justify-center rounded-full bg-brand-gold-ink px-1 font-paragraph text-[0.58rem] leading-[1.05rem] text-white">{count}</span> : null}</Link>;
 }

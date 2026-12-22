@@ -31,7 +31,7 @@ export function FooterLinkGroup({ title, links }: FooterLinkGroupProps) {
         className={`${expanded ? "block" : "hidden"} pb-3 text-(length:--site-text-copy) leading-relaxed text-[#686259] md:mt-3 md:block md:pb-0 [&_a]:inline-flex [&_a]:min-h-9 [&_a]:items-center [&_a]:py-1 [&_a]:transition-colors [&_a:hover]:text-brand-gold-ink [&_a:hover]:underline [&_a:hover]:underline-offset-4`}
       >
         {links.map((link) => (
-          <li key={link.href}><Link href={link.href}>{link.label}</Link></li>
+          <li key={link.href}><Link prefetch={false} href={link.href}>{link.label}</Link></li>
         ))}
       </ul>
     </div>

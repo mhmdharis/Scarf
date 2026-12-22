@@ -11,7 +11,7 @@ export function BrandLogo({ variant = "header" }: BrandLogoProps) {
   const isFooter = variant === "footer";
 
   return (
-    <Link
+    <Link prefetch={false}
       href="/"
       aria-label="HS by Saman home"
       className={cn(

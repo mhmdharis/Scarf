@@ -67,7 +67,7 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
         confirmedSelection.current = selection
       }
       setAdded(true)
-      setNotice(quantity + ' × ' + variant.label + ' added to your bag.')
+      setNotice(quantity + ' × ' + (variant.label === 'Original' ? product.name : variant.label) + ' added to your bag.')
       if (buyNow) router.push('/checkout')
     } catch (error) {
       setNotice(
@@ -83,7 +83,7 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
   return (
     <div className='min-w-0 md:pt-4 [&_button]:disabled:cursor-not-allowed [&_button]:disabled:opacity-45'>
       <p className='text-(length:--site-text-label) uppercase tracking-[0.14em] text-brand-gold-ink'>
-        HS by Saman / <Link href={'/collections/' + collection.slug} className='underline underline-offset-4'>{collection.title}</Link>
+        HS by Saman / <Link prefetch={false} href={'/collections/' + collection.slug} className='underline underline-offset-4'>{collection.title}</Link>
       </p>
       <h1 className='mt-3 max-w-lg font-heading text-[2.15rem] font-light leading-[1.12] tracking-[-0.035em] sm:text-4xl lg:text-[2.8rem]'>
         {product.name}
@@ -125,7 +125,7 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
           </p>
           <div className='mt-3 flex flex-wrap gap-2 [&_a]:flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center [&_a]:justify-center [&_a]:rounded [&_a]:border [&_a]:px-3 [&_a]:text-xs'>
             {product.variants?.map(option => (
-              <Link
+              <Link prefetch={false}
                 key={option.id}
                 href={productOptionHref(product, option)}
                 scroll={false}
@@ -154,7 +154,7 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
             type='button'
             aria-label='Decrease quantity'
             disabled={quantity === 1 || !!pending}
-            onClick={() => setQuantity(n => Math.max(1, n - 1))}
+            onClick={() => { setAdded(false); setQuantity(n => Math.max(1, n - 1)) }}
           >
             <Minus className='size-3' />
           </button>
@@ -169,7 +169,7 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
             type='button'
             aria-label='Increase quantity'
             disabled={quantity === 99 || !!pending}
-            onClick={() => setQuantity(n => Math.min(99, n + 1))}
+            onClick={() => { setAdded(false); setQuantity(n => Math.min(99, n + 1)) }}
           >
             <Plus className='size-3' />
           </button>
@@ -208,7 +208,7 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
       >
         {notice}
         {added ? (
-          <Link href='/cart' className='ml-2 underline underline-offset-4'>
+          <Link prefetch={false} href='/cart' className='ml-2 underline underline-offset-4'>
             View your bag
           </Link>
         ) : null}
@@ -221,7 +221,7 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
         <p>
           Need a little help with your choice?
           <br />
-          <Link
+          <Link prefetch={false}
             href='/pages/contact'
             className='text-brand-gold-ink underline underline-offset-4'
           >
@@ -257,7 +257,7 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
           </summary>
           <div className='whitespace-pre-line wrap-anywhere'>
             {product.accordions?.care ?? 'Always follow the care label supplied with your scarf. Ask our team for fabric-specific washing and ironing instructions before cleaning.'}
-            {!accessory && <Link href='/pages/care-guide' className='ml-1 underline underline-offset-4'>Read the scarf care guide</Link>}
+            {!accessory && <Link prefetch={false} href='/pages/care-guide' className='ml-1 underline underline-offset-4'>Read the scarf care guide</Link>}
           </div>
         </details>}
         <details open={openDetail === 'delivery'}>
@@ -271,10 +271,10 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
             ) : (
               <>
                 Delivery charges are calculated at checkout. Read our{' '}
-                <Link href='/pages/shipping' className='underline'>shipping guide</Link> and{' '}
-                <Link href='/pages/returns' className='underline'>returns policy</Link>.{' '}
+                <Link prefetch={false} href='/pages/shipping' className='underline'>shipping guide</Link> and{' '}
+                <Link prefetch={false} href='/pages/returns' className='underline'>returns policy</Link>.{' '}
                 For exchange eligibility and delivery estimates,{' '}
-                <Link
+                <Link prefetch={false}
                   href='/pages/contact'
                   className='text-brand-gold-ink underline underline-offset-4'
                 >
@@ -288,17 +288,17 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
       </div>
       <div className='fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-brand-gold-line bg-[#fbfaf8]/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md md:hidden'>
         <div className='min-w-0'>
-          <p className='truncate text-xs text-[#71695d]'>{variant.label === 'Original' ? product.name : variant.label}</p>
+          <p className='truncate text-xs text-[#71695d]'>{added ? 'Added to bag' : variant.label === 'Original' ? product.name : variant.label}</p>
           <p className='mt-1 font-heading text-sm'>{price}</p>
         </div>
-        <button
+        {added ? <Link prefetch={false} href="/cart" className="inline-flex min-h-11 shrink-0 items-center rounded bg-brand-gold-ink px-5 text-xs text-white">View your bag</Link> : <button
           type='button'
           disabled={!canBuy || !!pending}
           onClick={() => purchase()}
           className='min-h-11 shrink-0 rounded bg-brand-gold-ink px-5 font-heading text-xs text-white'
         >
           {pending ? 'Please wait…' : soldOut ? 'Sold out' : 'Add to bag'}
-        </button>
+        </button>}
       </div>
     </div>
   )

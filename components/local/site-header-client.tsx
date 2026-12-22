@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Menu, Search, UserRound, X } from "lucide-react";
 import { CartBagLink } from "@/components/local/cart/cart-bag-link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { BrandLogo } from "@/components/local/brand-logo";
 import { DesktopNavigation } from "@/components/local/desktop-navigation";
@@ -15,23 +15,32 @@ import type { NavigationMenu } from "@/lib/navigation";
 const iconButtonClass =
   "site-icon-control text-[#262521] hover:bg-brand-gold-soft hover:text-brand-gold-ink";
 
-export function SiteHeaderClient({ available }: { available: string[] }) {
+export function SiteHeaderClient({ available, account }: { available: string[]; account: boolean }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [desktopMenu, setDesktopMenu] = useState<NavigationMenu["id"] | null>(null);
 
-  const closeMobileMenu = useCallback(() => setMenuOpen(false), []);
+  const searchTrigger = useRef<HTMLButtonElement>(null);
+  const menuTrigger = useRef<HTMLButtonElement>(null);
+  const closeMobileMenu = useCallback(() => {
+    setMenuOpen(false);
+    menuTrigger.current?.focus();
+  }, []);
 
   useEffect(() => {
-    if (!desktopMenu) return;
+    if (!desktopMenu && !searchOpen) return;
 
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setDesktopMenu(null);
+      if (event.key !== "Escape") return;
+      if (searchOpen) searchTrigger.current?.focus();
+      if (desktopMenu) document.querySelector<HTMLElement>(`[aria-controls="desktop-menu-${desktopMenu}"]`)?.focus();
+      setDesktopMenu(null);
+      setSearchOpen(false);
     };
 
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [desktopMenu]);
+  }, [desktopMenu, searchOpen]);
 
   return (
     <header
@@ -56,6 +65,7 @@ export function SiteHeaderClient({ available }: { available: string[] }) {
               setSearchOpen(false);
               setMenuOpen(true);
             }}
+            ref={menuTrigger}
             aria-label="Open navigation menu"
             aria-expanded={menuOpen}
           >
@@ -66,7 +76,7 @@ export function SiteHeaderClient({ available }: { available: string[] }) {
         <div className="hidden min-w-0 justify-self-start lg:block"><BrandLogo /></div>
         <div className="min-w-0 justify-self-center lg:hidden"><BrandLogo /></div>
 
-        <DesktopNavigation available={available} activeMenu={desktopMenu} onActiveMenuChange={setDesktopMenu} />
+        <DesktopNavigation available={available} activeMenu={desktopMenu} onActiveMenuChange={menu => { if (menu) setSearchOpen(false); setDesktopMenu(menu); }} />
 
         <div className="flex items-center justify-end lg:gap-0.5" onFocus={() => setDesktopMenu(null)}>
           <span className="hidden lg:block">
@@ -77,33 +87,32 @@ export function SiteHeaderClient({ available }: { available: string[] }) {
                 setDesktopMenu(null);
                 setSearchOpen((open) => !open);
               }}
+              ref={searchTrigger}
               aria-label={searchOpen ? "Close search" : "Open search"}
               aria-expanded={searchOpen}
             >
               {searchOpen ? <X aria-hidden="true" className="size-[1.15rem]" strokeWidth={1.45} /> : <Search aria-hidden="true" className="size-[1.15rem]" strokeWidth={1.45} />}
             </button>
           </span>
-          <span className="hidden lg:block">
+          {account && <span className="hidden lg:block">
             <Link href="/account" prefetch={false} className={iconButtonClass} aria-label="My Account"><UserRound aria-hidden="true" className="size-4" /></Link>
-          </span>
+          </span>}
           <CartBagLink className={iconButtonClass} />
         </div>
       </SiteContainer>
 
-      <div className={`absolute inset-x-0 top-full overflow-hidden border-t border-[#ece9e4] bg-white shadow-[0_12px_30px_rgba(38,37,33,0.08)] transition-[max-height,opacity] duration-300 ${searchOpen ? "max-h-28 opacity-100" : "pointer-events-none max-h-0 opacity-0"}`}>
+      {searchOpen && <div className="absolute inset-x-0 top-full border-t border-[#ece9e4] bg-white shadow-lg">
         <SiteContainer>
-          <form action="/collections/all" className="flex min-h-16 items-center py-2" role="search">
+          <form action="/collections/all" className="flex min-h-16 items-center gap-3 py-2" role="search">
             <label htmlFor="site-search" className="sr-only">Search scarves and accessories</label>
-            <div className="flex w-full items-center border-b border-[#817d75] pb-2">
-              <Search aria-hidden="true" className="mr-3 size-5 shrink-0 text-[#625f59]" strokeWidth={1.35} />
-              <input id="site-search" name="q" type="search" autoComplete="off" placeholder="Search scarves and accessories" className="h-10 min-w-0 flex-1 bg-transparent font-paragraph text-base text-[#262521] outline-none placeholder:text-[#88847d]" />
-              <span className="hidden font-paragraph text-xs text-[#8a867f] sm:block">Press enter to search</span>
-            </div>
+            <input id="site-search" name="q" type="search" autoFocus maxLength={100} autoComplete="off"
+              placeholder="Search scarves and accessories" className="h-11 min-w-0 flex-1 border-b border-[#817d75] bg-transparent text-base" />
+            <button className="min-h-11 rounded bg-brand-gold-ink px-5 text-sm text-white" type="submit">Search</button>
           </form>
         </SiteContainer>
-      </div>
+      </div>}
 
-      {menuOpen ? <MobileNavigation available={available} onClose={closeMobileMenu} /> : null}
+      {menuOpen ? <MobileNavigation account={account} available={available} onClose={closeMobileMenu} /> : null}
     </header>
   );
 }

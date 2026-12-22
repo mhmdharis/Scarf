@@ -26,15 +26,6 @@ export const metadata = pageMetadata({
 
 export default async function Home() {
   const catalog = await getHomepageCatalog();
-  const bestSellers = catalog.products.filter((product) => product.tabs.includes("best-sellers"));
-  const additionalProducts = catalog.products.filter((product) =>
-    product.stockStatus === "in-stock" && !product.tabs.includes("best-sellers"),
-  );
-  const bestSellersGrid = [...bestSellers, ...additionalProducts].slice(0, 8);
-  const shopTheLookProducts = catalog.products
-    .filter((product) => product.images.length > 0 && product.fabric !== "Other" && product.stockStatus === "in-stock")
-    .slice(0, 3);
-
   return (
     <div className="min-h-screen bg-[#fbfaf8]">
       <StructuredData data={{
@@ -48,19 +39,19 @@ export default async function Home() {
           <SiteContainer className="flex flex-col items-start justify-between gap-3 py-4 sm:flex-row sm:items-center sm:py-5">
             <div>
               <h2 id="home-style-finder" className="font-heading text-lg font-medium text-[#4d3729] sm:text-xl">Find your hijab style</h2>
-              <p className="mt-1 text-sm text-[#6a5b50]">Take the three-question quiz for a hijab match and a styling tip.</p>
+              <p className="mt-1 text-sm text-[#6a5b50]">Answer three questions to find a hijab and a styling tip.</p>
             </div>
-            <Link href={styleFinderPath} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-[#4d3729] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#684b38] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-gold-ink motion-reduce:transition-none">
+            <Link prefetch={false} href={styleFinderPath} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-[#4d3729] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#684b38] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-gold-ink motion-reduce:transition-none">
               Take the quiz<ArrowRight aria-hidden="true" className="size-4" />
             </Link>
           </SiteContainer>
         </section>
         {catalog.tabs.length > 0 && <ProductTabs tabs={catalog.tabs} />}
-        {bestSellersGrid.length ? (
-          <BestSellersGrid products={bestSellersGrid} bestSellerCount={Math.min(bestSellers.length, bestSellersGrid.length)} />
+        {catalog.featured.length ? (
+          <BestSellersGrid products={catalog.featured} bestSellers={catalog.bestSellers} />
         ) : null}
-        {shopTheLookProducts.length ? (
-          <ShopTheLook products={shopTheLookProducts} />
+        {catalog.looks.length ? (
+          <ShopTheLook products={catalog.looks} />
         ) : null}
         <SocialReviews reviews={socialReviews} />
         <NewsletterSection />

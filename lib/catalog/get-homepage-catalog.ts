@@ -1,19 +1,15 @@
 import "server-only";
 
-import { cardProduct, getCatalogProducts } from "@/lib/catalog/get-collection-catalog";
-import { collections, productMatchesCollection } from "@/lib/catalog/collections";
+import { cardProduct, getStoreCatalog } from "@/lib/catalog/get-collection-catalog";
+import { homepageSelection } from "@/lib/catalog/collections";
 
 export async function getHomepageCatalog() {
-  const products = (await getCatalogProducts()).map(cardProduct);
-  const tabs = collections.flatMap(collection => {
-    if (!collection.fabric && !collection.tab) return [];
-    const matches = products.filter(p => p.stockStatus === "in-stock" && productMatchesCollection(p, collection));
-    if (!matches.length) return [];
-    return [{
-      id: collection.slug,
-      label: collection.fabric ?? collection.title,
-      products: matches.slice(0, 8),
-    }];
-  });
-  return { tabs, products };
+  const { populated } = await getStoreCatalog();
+  const { tabs, featured, looks, bestSellers } = homepageSelection(populated);
+  return {
+    tabs: tabs.map(tab => ({ ...tab, products: tab.products.map(cardProduct) })),
+    featured: featured.map(cardProduct),
+    bestSellers,
+    looks: looks.map(cardProduct),
+  };
 }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
-import { getCatalogProducts } from "@/lib/catalog/get-collection-catalog";
+import { cardProduct, getCatalogProducts } from "@/lib/catalog/get-collection-catalog";
 import { productStory, relatedProducts } from "@/lib/catalog/product-details";
 import { SiteHeader } from "@/components/local/site-header";
 import { SiteFooter } from "@/components/local/site-footer";
@@ -53,13 +53,13 @@ export default async function ProductPage(props: Props) {
       <main className="[&_button]:cursor-pointer [&_button]:font-heading [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-4 [&_a]:focus-visible:outline-brand-gold-ink [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-offset-4 [&_button]:focus-visible:outline-brand-gold-ink [&_summary]:focus-visible:outline-2 [&_summary]:focus-visible:outline-brand-gold-ink">
         <SiteContainer>
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 py-3 text-(length:--site-text-label) text-[#695f53] sm:py-4">
-            <Link href="/">Home</Link><ChevronRight aria-hidden="true" className="size-3" />
-            <Link href={parent.path}>{parent.name}</Link><ChevronRight aria-hidden="true" className="size-3" />
+            <Link prefetch={false} href="/">Home</Link><ChevronRight aria-hidden="true" className="size-3" />
+            <Link prefetch={false} href={parent.path}>{parent.name}</Link><ChevronRight aria-hidden="true" className="size-3" />
             <span aria-current="page" className="text-[#302a23]">{product.name}</span>
           </nav>
           <ProductDetails key={`${product.id}:${variant.id}`} product={product} colors={colors} variant={variant} ready={commerceReady()} />
         </SiteContainer>
-        <RelatedScarves products={relatedProducts(product, catalog)} />
+        <RelatedScarves products={relatedProducts(product, catalog).map(cardProduct)} />
       </main>
       <SiteFooter />
     </div>

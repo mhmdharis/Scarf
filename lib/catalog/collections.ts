@@ -82,6 +82,37 @@ export function catalogCollections(products: CollectionProduct[], categories: Ca
   });
 }
 
+// Home and the destination pages use the same membership and order.
+export function homepageSelection(sections: ReturnType<typeof catalogCollections>) {
+  const eligible = (p: CollectionProduct) =>
+    p.stockStatus === "in-stock" && p.commerce?.purchasable !== false && p.images.length > 0;
+  const groups = sections.flatMap(({ collection, products, label }) => {
+    if (!collection.fabric && !accessoryCollections.some(item => item.slug === collection.slug)) return [];
+    const items = products.filter(eligible);
+    return items.length ? [{ id: collection.slug, label: collection.fabric ?? label, products: items }] : [];
+  });
+  const tabs = groups.map(group => ({ ...group, products: group.products.slice(0, 6) }));
+  const best = sections.find(s => s.collection.slug === "best-sellers")?.products.filter(eligible) ?? [];
+  const featured = best.slice(0, 8);
+  if (!featured.length) {
+    // Show a mix even when WooCommerce groups identical fabrics together.
+    for (let i = 0; featured.length < 8 && groups.some(g => g.products.length > i); i++) {
+      for (const group of groups) {
+        const item = group.products[i];
+        if (item && !featured.includes(item)) featured.push(item);
+        if (featured.length === 8) break;
+      }
+    }
+  }
+  const looks = groups.flatMap(group => {
+    if (!collections.some(c => c.fabric && c.slug === group.id)) return [];
+    const item = group.products.find(p => p.fabric !== "Other" && !featured.includes(p))
+      ?? group.products.find(p => p.fabric !== "Other");
+    return item ? [item] : [];
+  }).slice(0, 3);
+  return { tabs, featured, bestSellers: best.length > 0, looks };
+}
+
 export function collectionAlias(slug: string, categories: CatalogCategory[], products: CollectionProduct[]) {
   const legacy = categories.find(item => "category-" + item.id + "-" + item.slug === slug);
   if (legacy && legacy.slug !== "uncategorized") return legacy.slug;
@@ -113,7 +144,7 @@ export function parseShopFilters(params: URLSearchParams): ShopFilters {
 }
 
 export function filterCollectionProducts(products: CollectionProduct[], filters: ShopFilters) {
-  const query = filters.query.trim().toLowerCase();
+  const terms = filters.query.toLowerCase().split(/[\s-]+/).filter(Boolean);
   const result = products.filter((p) =>
     (!filters.fabrics.length || filters.fabrics.includes(p.fabric) || (p.fabric === "Crinkle Silk" && filters.fabrics.includes("Silk & satin"))) &&
     (!filters.shades.length || filters.shades.includes(p.shade)) &&
@@ -123,7 +154,11 @@ export function filterCollectionProducts(products: CollectionProduct[], filters:
     (filters.price !== "1000-plus" || p.price >= 1000) &&
     (filters.price !== "under-3000" || p.price < 3000) &&
     (filters.price !== "3000-plus" || p.price >= 3000) &&
-    (!query || `${p.name} ${p.color} ${p.fabric}`.toLowerCase().includes(query)),
+    (!terms.length || terms.every(term => {
+      const category = p.taxonomySlugs?.join(" ").replaceAll("-", " ") ?? "";
+      const text = [p.name, p.color === "Original" ? "" : p.color, p.fabric, p.shade, category].join(" ").toLowerCase();
+      return text.includes(term) || (term === "scarves" || term === "scarf" || term === "hijabs") && p.fabric !== "Other";
+    })),
   );
   if (filters.sort === "price-asc") result.sort((a, b) => a.price - b.price);
   if (filters.sort === "price-desc") result.sort((a, b) => b.price - a.price);

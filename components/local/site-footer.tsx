@@ -1,3 +1,4 @@
+import { accountConfigured } from "@/lib/commerce/account";
 import Link from "next/link";
 import { ArrowUpRight, MessageCircle, MapPin } from "lucide-react";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -28,7 +29,7 @@ export async function SiteFooter() {
         </div>
 
         <div className="grid pb-(--site-block-space) pt-2 md:grid-cols-3 md:gap-(--site-block-space) md:pt-(--site-block-space) lg:grid-cols-[1fr_1fr_1fr_1.25fr]">
-          {footerGroups.map((group) => <FooterLinkGroup key={group.title} title={group.title} links={group.links.filter(link => !link.href.startsWith("/collections/") || available.includes(link.href))} />)}
+          {footerGroups.map((group) => <FooterLinkGroup key={group.title} title={group.title} links={group.links.filter(link => link.href === "/account" ? accountConfigured() : !link.href.startsWith("/collections/") || available.includes(link.href))} />)}
           <div className="mt-4 rounded-xl border border-brand-gold-line bg-brand-gold-soft p-4 sm:p-5 md:col-span-3 md:mt-0 lg:col-span-1">
             <MessageCircle aria-hidden="true" className="size-6 text-brand-gold-ink" strokeWidth={1.3} />
             <h3 className="mt-4 text-xl font-normal">Let’s find your shade.</h3>
@@ -43,7 +44,7 @@ export async function SiteFooter() {
           <p>© {new Date().getFullYear()} HS by Saman. All rights reserved.</p>
           <p className="flex items-center gap-2"><MapPin aria-hidden="true" className="size-3.5" strokeWidth={1.5} />Pakistan · PKR</p>
           <nav aria-label="Footer legal" className="flex flex-wrap gap-x-5 gap-y-2 [&_a]:inline-flex [&_a]:min-h-9 [&_a]:items-center [&_a:hover]:underline [&_a:hover]:underline-offset-4">
-            {footerLegalLinks.map(({ href, label }) => <Link key={href} href={href}>{label}</Link>)}
+            {footerLegalLinks.map(({ href, label }) => <Link prefetch={false} key={href} href={href}>{label}</Link>)}
           </nav>
         </div>
       </SiteContainer>

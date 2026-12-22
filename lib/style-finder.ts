@@ -48,81 +48,54 @@ export function styleResultPath(answers: StyleAnswers) {
   return `${styleFinderPath}?${new URLSearchParams(answers)}`;
 }
 
-type Look = {
-  name: string;
-  image: string;
-  imageAlt: string;
-  collection: { label: string; href: string };
-  occasions: StyleAnswers["occasion"][];
-  palette: StyleAnswers["palette"];
-  feel: StyleAnswers["feel"];
+type StyleProduct = Pick<import("./catalog/collections").CollectionProduct,
+  "name" | "images" | "stockStatus" | "fabric" | "color" | "slug" | "commerce">;
+
+const fabrics = [
+  { fabric: "Turkish Lawn", feel: "soft", slug: "turkish-lawn" },
+  { fabric: "Chiffon", feel: "airy", slug: "chiffon" },
+  { fabric: "Crinkle Silk", feel: "smooth", slug: "crinkle-silk" },
+] as const;
+
+const palettes = {
+  neutral: /ivory|beige|cocoa|camel|stone|taupe|brown|grey|white/i,
+  soft: /pistachio|dusty|blush|sage|peach|petal|mint|lilac|mauve|powder|ice blue/i,
+  bold: /midnight|forest|plum|ruby|indigo|black|cobalt|ink blue|garnet|emerald/i,
 };
 
-const looks: Look[] = [
-  {
-    name: "Cocoa Modal",
-    image: "/images/products/cocoa-modal-hijab.png",
-    imageAlt: "Cocoa brown modal hijab",
-    collection: { label: "Explore Turkish lawn", href: "/collections/turkish-lawn" },
-    occasions: ["everyday", "work"],
-    palette: "neutral",
-    feel: "soft",
-  },
-  {
-    name: "Pistachio Modal",
-    image: "/images/products/pistachio-modal-hijab.png",
-    imageAlt: "Soft pistachio modal hijab",
-    collection: { label: "Explore Turkish lawn", href: "/collections/turkish-lawn" },
-    occasions: ["everyday", "work"],
-    palette: "soft",
-    feel: "soft",
-  },
-  {
-    name: "Midnight Jersey",
-    image: "/images/products/midnight-jersey-hijab.png",
-    imageAlt: "Deep midnight blue jersey hijab",
-    collection: { label: "Explore chiffon", href: "/collections/chiffon" },
-    occasions: ["everyday", "work"],
-    palette: "bold",
-    feel: "soft",
-  },
-  {
-    name: "Ivory Chiffon",
-    image: "/images/products/ivory-chiffon-hijab.png",
-    imageAlt: "Light ivory chiffon hijab",
-    collection: { label: "Shop Chiffon", href: "/collections/chiffon" },
-    occasions: ["everyday", "occasion"],
-    palette: "neutral",
-    feel: "airy",
-  },
-  {
-    name: "Black Crinkle Chiffon",
-    image: "/images/products/black-crinkle-chiffon.png",
-    imageAlt: "Black crinkle chiffon hijab",
-    collection: { label: "Shop Chiffon", href: "/collections/chiffon" },
-    occasions: ["work", "occasion"],
-    palette: "bold",
-    feel: "airy",
-  },
-  {
-    name: "Rose Satin",
-    image: "/images/products/rose-satin-hijab.png",
-    imageAlt: "Muted rose satin hijab",
-    collection: { label: "Explore crinkle silk", href: "/collections/crinkle-silk" },
-    occasions: ["work", "occasion"],
-    palette: "soft",
-    feel: "smooth",
-  },
-  {
-    name: "Terracotta Botanical Silk",
-    image: "/images/products/terracotta-botanical-silk.png",
-    imageAlt: "Terracotta silk hijab with a botanical print",
-    collection: { label: "Explore crinkle silk", href: "/collections/crinkle-silk" },
-    occasions: ["occasion"],
-    palette: "bold",
-    feel: "smooth",
-  },
-];
+const preferences = {
+  everyday: /pistachio|ivory|beige|forest|green/i,
+  work: /cocoa|navy|grey|taupe|black|blue/i,
+  occasion: /rose|plum|mauve|pearl|ruby|garnet/i,
+};
+
+// Resolve recommendations against the current Woo catalog on the server.
+// Send only one product per fabric, palette and occasion to the quiz.
+export function styleMatches(products: StyleProduct[]) {
+  const result: Partial<Record<string, {
+    name: string; image: string; imageAlt: string; href: string;
+    collection: { label: string; href: string };
+  }>> = {};
+  const stock = products.filter(p => p.stockStatus === "in-stock" &&
+    p.commerce?.purchasable !== false && p.images[0]?.src && !p.images[0].src.endsWith("product-placeholder.svg"));
+  for (const { fabric, feel, slug } of fabrics) {
+    const options = stock.filter(p => p.fabric === fabric);
+    for (const { id: palette } of styleQuestions[1].options) {
+      const matches = options.filter(p => palettes[palette].test(p.color));
+      for (const { id: occasion } of styleQuestions[0].options) {
+        const item = matches.find(p => preferences[occasion].test(p.color)) ?? matches[0];
+        if (item) result[styleResultPath({ occasion, palette, feel })] = {
+          name: item.name, image: item.images[0].src, imageAlt: item.images[0].alt || item.name,
+          href: "/products/" + encodeURIComponent(item.slug),
+          collection: { label: "Explore " + fabric, href: "/collections/" + slug },
+        };
+      }
+    }
+  }
+  return result;
+}
+
+export type StyleMatches = ReturnType<typeof styleMatches>;
 
 const occasionTips = {
   everyday: "Keep the drape loose and bring one end over your shoulder.",
@@ -136,13 +109,15 @@ const paletteTips = {
   bold: "Pair deep navy or terracotta with a simple, solid base.",
 } satisfies Record<StyleAnswers["palette"], string>;
 
-export function getStyleResult(answers: StyleAnswers) {
-  const [first, ...alternatives] = looks;
-  const score = (look: Look) =>
-    (look.feel === answers.feel ? 4 : 0) +
-    (look.palette === answers.palette ? 2 : 0) +
-    (look.occasions.includes(answers.occasion) ? 1 : 0);
-  const look = alternatives.reduce((best, candidate) => score(candidate) > score(best) ? candidate : best, first);
-
-  return { ...look, tip: `${occasionTips[answers.occasion]} ${paletteTips[answers.palette]}` };
+export function getStyleResult(answers: StyleAnswers, matches: StyleMatches) {
+  const { occasion, palette, feel } = answers;
+  const look = matches[styleResultPath({ occasion, palette, feel })];
+  return {
+    ...(look ?? {
+      name: "Your styling guide", image: "/images/footer-scarf-still-life.png",
+      imageAlt: "Scarves in soft, neutral shades", href: null,
+      collection: { label: "Browse available products", href: "/collections/all" },
+    }),
+    tip: occasionTips[occasion] + " " + paletteTips[palette],
+  };
 }

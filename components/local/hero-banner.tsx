@@ -45,18 +45,18 @@ export function HeroBanner({ featured }: { featured?: { id: string; label: strin
             Find your shade in chiffon, Turkish lawn and crinkle silk.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-2 sm:mt-5">
-            <Link
+            <Link prefetch={false}
               href="/collections/all"
               className={`${actionClass} border-brand-gold-ink bg-brand-gold-ink text-white hover:border-[#604c22] hover:bg-[#604c22]`}
             >
-              Shop all hijabs
+              Shop all products
               <ArrowUpRight
                 aria-hidden="true"
                 className="size-3.5 shrink-0"
                 strokeWidth={1.5}
               />
             </Link>
-            <Link
+            <Link prefetch={false}
               href={featured ? "/collections/" + featured.id : "/style-finder"}
               className={`${actionClass} border-brand-gold-ink/55 bg-white/60 text-[#292822] hover:border-brand-gold-ink hover:bg-white`}
             >

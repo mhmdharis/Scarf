@@ -179,6 +179,17 @@
   }
 }
 
+/* Reserve room for the recommendations and footer while off screen. */
+section[aria-labelledby="related-scarves"] {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 48rem;
+}
+
+footer[role="contentinfo"], body > div > footer {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 36rem;
+}
+
 @keyframes catalog-preview-progress {
   from {
     transform: scaleX(0);

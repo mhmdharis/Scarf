@@ -56,7 +56,7 @@ export function CatalogProductCard({
   const action = "absolute inset-x-3 bottom-3 z-20 flex min-h-11 items-center justify-center bg-white px-1 text-center font-heading text-sm font-medium text-[#292823] shadow-md transition-colors hover:bg-brand-gold-ink hover:text-white [@media(hover:hover)]:group-[:not(:hover):not(:focus-within)]:opacity-0";
   return (
     <article className="image-hover-trigger group relative min-w-0">
-      <Link href={href} prefetch={false} aria-label={"View " + product.name}
+      <Link href={href} prefetch={false}
         className="block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold-ink">
         <div className={`relative overflow-hidden bg-[#f3f1ec] ${ratio}`}>
           {product.images.length === 1 ? (

@@ -7,7 +7,7 @@ import type { CatalogProduct } from "@/lib/catalog/products";
 import { ShopDialog } from "@/components/local/shop/shop-dialog";
 import { SliderControls } from "@/components/local/slider-controls";
 
-export function ProductGallery({ product }: { product: CatalogProduct }) {
+export function ProductGallery({ product }: { product: Pick<CatalogProduct, "name" | "images"> }) {
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState(false);
   const touch = useRef<{ x: number; y: number } | null>(null);

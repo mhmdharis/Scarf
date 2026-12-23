@@ -44,7 +44,7 @@ export function ProductGuide({ product, catalog }: { product: CollectionProduct;
         </div>
       </SiteContainer>
     </section>
-    {questions.length > 0 && <section aria-labelledby="product-questions" className="mb-12">
+    {questions.length > 0 && <section aria-labelledby="product-questions" className="mb-12 [content-visibility:auto] [contain-intrinsic-block-size:auto_15rem]">
       <SiteContainer className="grid items-start gap-5 lg:grid-cols-[2fr_3fr] lg:gap-16">
         <div>
           <h2 id="product-questions" className="font-heading text-2xl font-light tracking-tight md:text-3xl">Before you order</h2>

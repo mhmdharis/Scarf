@@ -12,15 +12,16 @@ import {
   Plus,
   ShoppingBag
 } from 'lucide-react'
-import { primaryCollection, type CollectionProduct } from '@/lib/catalog/collections'
+import type { CollectionProduct } from '@/lib/catalog/collections'
 import { deliveryPolicy, deliveryTime, exchangeWindow } from '@/lib/commerce/delivery'
 import type { CatalogVariant } from '@/lib/catalog/products'
 import { ProductColorLinks } from '@/components/local/product/product-color-links'
 import { productOptionHref, type ColorLink } from '@/lib/catalog/product-colors'
-import { productCare, productStory } from '@/lib/catalog/product-details'
 import { cartRequest } from '@/lib/commerce/cart-client'
 
 type Props = {
+  collection: { title: string; slug: string; accessory: boolean }
+  care: string
   product: CollectionProduct
   variant: CatalogVariant
   colors: ColorLink[]
@@ -29,10 +30,9 @@ type Props = {
 
 type DetailSection = 'details' | 'care' | 'delivery'
 
-export function ProductInformation ({ product, variant, colors, ready }: Props) {
+export function ProductInformation ({ product, variant, colors, ready, collection, care }: Props) {
   const router = useRouter()
-  const collection = primaryCollection(product)
-  const accessory = Boolean(collection.taxonomy)
+  const { accessory } = collection
   const hasColour = product.color !== 'Original' || colors.length > 1
   const [quantity, setQuantity] = useState(1)
   const [pending, setPending] = useState<'bag' | 'checkout' | null>(null)
@@ -111,7 +111,7 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
         </span>
       </div>
       <p className='mt-6 text-sm leading-7 text-[#71695d]'>
-        {product.shortDescription || productStory(product)}
+        {product.shortDescription}
       </p>
       {hasColour && <ProductColorLinks
         product={product}
@@ -258,7 +258,7 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
             <ChevronDown />
           </summary>
           <div className='whitespace-pre-line wrap-anywhere'>
-            {productCare(product)}
+            {care}
             {!accessory && <Link prefetch={false} href='/pages/care-guide' className='ml-1 underline underline-offset-4'>Read the scarf care guide</Link>}
           </div>
         </details>}

@@ -2,11 +2,13 @@ import "server-only";
 import { cache } from "react";
 import { catalogCollections, collectionAlias, collections, productMatchesCollection, type CollectionProduct } from "@/lib/catalog/collections";
 import { readCatalog, readCatalogCategories } from "@/lib/db/catalog";
-import { refreshClassification } from "@/lib/commerce/normalize-product";
+import { isStorefrontProduct, refreshClassification } from "@/lib/commerce/normalize-product";
 
 // Deduplicate metadata and page reads within a request, without caching prices across requests.
 export const getCatalogProducts = cache(async (): Promise<CollectionProduct[]> => {
-  const catalog = (await readCatalog()).map(refreshClassification);
+  const catalog = (await readCatalog())
+    .filter(item => isStorefrontProduct(item.source.externalId))
+    .map(refreshClassification);
   const counts = new Map<string, number>();
   for (const item of catalog) {
     if (item.colorGroup) counts.set(item.colorGroup, (counts.get(item.colorGroup) ?? 0) + 1);

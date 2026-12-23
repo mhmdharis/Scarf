@@ -1,3 +1,5 @@
+import { deliveryPolicy, deliveryTime, exchangeWindow } from "./commerce/delivery";
+
 type HelpPage = {
   title: string;
   intro: string;
@@ -8,21 +10,22 @@ type HelpPage = {
 export const helpPages: Record<string, HelpPage> = {
   shipping: {
     title: "Shipping & cash on delivery",
-    intro: "Delivery availability and charges depend on your address. If you’d like us to check before you order, send us your city and postcode.",
+    intro: deliveryPolicy,
     sections: [
+      { title: "When to expect your parcel", text: deliveryTime },
       { title: "Before you place your order", text: "Use a complete street address and a phone number the courier can reach. Include an apartment or floor number if it makes the address easier to find. If checkout can’t offer a delivery option for your address, send us your city and postcode so we can check." },
-      { title: "Paying for your order", text: "We offer Cash on Delivery. Your order confirmation includes the total, including any delivery charge applied to the order." },
+      { title: "Paying for your order", text: "Choose Cash on Delivery and pay the courier the final total on your order confirmation. Delivery is already included in that total." },
       { title: "Already placed an order?", text: "Save the order number from your confirmation page. If you need to correct an address or ask for an update, contact us with that number and the email used at checkout. We’ll check the order before confirming any changes." },
     ],
     action: { label: "Ask about delivery", href: "/pages/contact#contact-message" },
   },
   returns: {
     title: "Returns & exchanges",
-    intro: "If a scarf arrives damaged, you receive the wrong item, or you want to ask about an exchange, tell us what happened so we can check your order.",
+    intro: exchangeWindow,
     sections: [
-      { title: "Start with your order number", text: "Choose Returns & exchanges on the contact form. Include your order number, the scarf name and shade, and a short description of the issue. If something arrived damaged, keep the item and packaging so you can share photos if we ask for them." },
-      { title: "Check before sending anything back", text: "Wait for the team to confirm the available options and the correct return instructions before posting a parcel. If you’re considering another shade, tell us which one so we can check its availability." },
-      { title: "Questions before buying", text: "If your purchase depends on being able to return or exchange it, ask us to confirm eligibility, any applicable time limit and delivery costs before you order." },
+      { title: "A different shade or style", text: "Keep the item unused, unwashed and in its original packaging with any tags attached. Exchanges depend on stock. For a change of preference, you cover the return and replacement delivery costs. We’ll confirm the charges before you send anything." },
+      { title: "Wrong or damaged items", text: "Please keep the packaging and take clear photos of the item and the parcel label. Contact us as soon as possible so we can arrange a return or replacement. We cover delivery costs for confirmed errors or damage." },
+      { title: "How to request an exchange", text: "Select Returns & exchanges on the contact form. Include your order number, item name, shade and reason. Tell us which replacement you prefer. Wait for our reply with the return address and instructions before sending the parcel. We’ll check the item when it arrives." },
     ],
     action: { label: "Ask about a return or exchange", href: "/pages/contact#contact-message" },
   },
@@ -51,7 +54,7 @@ export const helpPages: Record<string, HelpPage> = {
     title: "Terms of service",
     intro: "Review your item, shade, delivery address and total before placing an order with HS by Saman.",
     sections: [
-      { title: "Product details and checkout", text: "Prices are shown in Pakistani rupees. Delivery charges depend on your address. The same scarf can look different in photographs under different lighting or on another screen." },
+      { title: "Product details and checkout", text: `Prices are shown in Pakistani rupees. ${deliveryPolicy} The same scarf can look different in photographs under different lighting or on another screen.` },
       { title: "Payment and order confirmation", text: "We offer Cash on Delivery. Save the order number shown after checkout. If anything in your confirmation looks wrong, contact us with that number so we can check the order and tell you what changes are possible." },
       { title: "Delivery, returns and exchanges", text: "Read the shipping and returns pages for the steps to follow. For an order-specific question or a return or exchange request, contact the team before arranging a shipment." },
     ],

@@ -2,7 +2,7 @@ import "server-only";
 import { approveCatalogProductRemoval, requestCatalogProductRemoval, saveCatalogCategories, saveCatalogProduct } from "@/lib/db/catalog";
 import { wooBaseUrl } from "@/lib/commerce/config";
 import type { CatalogCategory } from "@/lib/catalog/collections";
-import { normalizeProduct, plainText, type WooProduct, type WooVariation } from "@/lib/commerce/normalize-product";
+import { isStorefrontProduct, normalizeProduct, plainText, type WooProduct, type WooVariation } from "@/lib/commerce/normalize-product";
 
 async function wooRead(path: string) {
   const key = process.env.WOOCOMMERCE_CONSUMER_KEY;
@@ -22,6 +22,7 @@ async function wooRead(path: string) {
   return response;
 }
 export async function syncProduct(id: number) {
+  if (!isStorefrontProduct(id)) return { id, published: false, skipped: true };
   const fetchedAt = new Date();
   const response = await wooRead(`products/${id}`);
   if (response.status === 404) {

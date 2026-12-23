@@ -1,9 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
-import { normalizeProduct, isColorAttribute } from "../lib/commerce/normalize-product.ts";
+import { isStorefrontProduct, normalizeProduct, isColorAttribute } from "../lib/commerce/normalize-product.ts";
 import { sameOrigin, validQuantity, verifyWebhook } from "../lib/commerce/security.ts";
 import { money } from "../lib/commerce/cart-types.ts";
+import { estimatePakistanDelivery, hasPakistanDelivery, pakistanRegions } from "../lib/commerce/delivery.ts";
 
 const product = { id: 101, name: "Everyday &amp; Occasion", slug: "everyday", type: "variable", status: "publish", price: "2000", stock_status: "instock", images: [{ src: "https://shop.example.com/parent.jpg" }], attributes: [{ name: "Color", options: ["Sage"] }], meta_data: [{ key: "_hs_color_group", value: "everyday-modal" }], categories: [{ slug: "modal" }], tags: [{ slug: "new-in" }], date_modified_gmt: "2026-09-08T00:00:00" };
 const variants = [
@@ -34,6 +35,26 @@ test("simple products keep their full gallery and use their real Woo product ID"
 });
 test("draft, hidden and unsupported products are not listed", () => {
   for (const overrides of [{ status: "draft" }, { catalog_visibility: "hidden" }, { type: "external" }]) assert.equal(normalizeProduct({ ...product, ...overrides }, variants), null);
+});
+test("WordPress-only products stay off the storefront without disabling new arrivals", () => {
+  for (const id of [19, 20, 21, 22, 25, 26, 32, 35, 42, 43, 62]) {
+    assert.equal(isStorefrontProduct(id), false);
+  }
+  assert.ok(isStorefrontProduct(71));
+  assert.ok(isStorefrontProduct(240));
+});
+test("PKR delivery is charged once, even after an address check or discount", () => {
+  const initial = { currency_code: "PKR", currency_minor_unit: 2, total_price: "119800", total_shipping: null };
+  assert.deepEqual(estimatePakistanDelivery(initial), { shipping: 25000, total: 144800 });
+  const quoted = { ...initial, total_price: "144800", total_shipping: "25000" };
+  assert.deepEqual(estimatePakistanDelivery(quoted), { shipping: 25000, total: 144800 });
+  assert.equal(hasPakistanDelivery(quoted), true);
+  assert.equal(estimatePakistanDelivery({ ...quoted, total_price: "134800" }).total, 134800);
+  assert.equal(estimatePakistanDelivery({ ...initial, currency_minor_unit: 0, total_price: "599" }).total, 849);
+  assert.equal(hasPakistanDelivery(initial), false);
+  assert.equal(hasPakistanDelivery({ ...quoted, total_shipping: "50000" }), false);
+  assert.equal(hasPakistanDelivery({ ...quoted, currency_code: "USD" }), false);
+  assert.deepEqual(pakistanRegions.map(([code]) => code).sort(), ["BA", "GB", "IS", "JK", "KP", "PB", "SD", "TA"]);
 });
 test("unpriced, wildcard and draft variants cannot be purchased", () => {
   for (const overrides of [{ price: "" }, { attributes: [{ name: "Size", option: "" }] }]) assert.equal(normalizeProduct(product, [{ ...variants[0], ...overrides }]).variants[0].purchasable, false);

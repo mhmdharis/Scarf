@@ -20,6 +20,7 @@ import {
   type CheckoutDetails
 } from '@/lib/commerce/cart-client'
 import type { CartSummary, CheckoutQuote } from '@/lib/commerce/cart-types'
+import { deliveryPolicy, pakistanRegions } from '@/lib/commerce/delivery'
 
 const fieldClass =
   'min-h-12 w-full rounded-md border border-[#ddd5c8] bg-white px-4 text-sm outline-none transition focus:border-brand-gold-ink focus:ring-2 focus:ring-brand-gold-soft'
@@ -268,7 +269,7 @@ export function CheckoutExperience () {
               />
             </div>
           </CheckoutPanel>
-          <CheckoutPanel number='02' title='Shipping address' description='Enter the address where you would like your scarves delivered.'>
+          <CheckoutPanel number='02' title='Shipping address' description={deliveryPolicy}>
             <div className='grid gap-4 sm:grid-cols-2'>
               <label className='sm:col-span-2'>
                 <span className='mb-2 block text-xs text-[#71695d]'>
@@ -298,23 +299,16 @@ export function CheckoutExperience () {
                 <span className='mb-2 block text-xs text-[#71695d]'>
                   Country
                 </span>
-                <select
-                  className={fieldClass}
-                  value={details.country}
-                  onChange={e => update('country', e.target.value)}
-                >
-                  <option value='PK'>Pakistan</option>
-                  <option value='AE'>United Arab Emirates</option>
-                  <option value='GB'>United Kingdom</option>
-                  <option value='US'>United States</option>
+                <input className={fieldClass} value='Pakistan' readOnly autoComplete='country-name' />
+              </label>
+              <label className='min-w-0'>
+                <span className='mb-2 block text-xs text-[#71695d]'>Province / region</span>
+                <select className={fieldClass} required autoComplete='address-level1'
+                  value={details.state} onChange={event => update('state', event.target.value)}>
+                  <option value=''>Choose a province or region</option>
+                  {pakistanRegions.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
                 </select>
               </label>
-              <Field
-                label='Region / state'
-                value={details.state}
-                onChange={v => update('state', v)}
-                autoComplete='address-level1'
-              />
               <Field
                 label='City'
                 value={details.city}
@@ -340,7 +334,7 @@ export function CheckoutExperience () {
               </label>
             </div>
           </CheckoutPanel>
-          <CheckoutPanel number='03' title='Payment option' description='Only payment methods enabled in WooCommerce are shown here.'>
+          <CheckoutPanel number='03' title='Payment option'>
             {!cart.needsPayment ? (
               <div className='rounded-lg border border-[#cbd9c9] bg-[#f2f7f1] p-4 text-sm leading-6 text-[#496149]'>
                 No payment is required for this order. You can continue to place it securely.
@@ -373,19 +367,16 @@ export function CheckoutExperience () {
             ) : (
               <div className='rounded-lg border border-[#dfc79f] bg-[#fff9ed] p-4 text-sm leading-6 text-[#71572d]'>
                 <strong className='font-heading font-medium'>
-                  Payment setup required.
+                  Payment is unavailable.
                 </strong>
                 <br />
-                Enable Cash on Delivery, bank transfer, PayPal or a Store
-                API-compatible card gateway in WooCommerce → Settings →
-                Payments. Checkout will activate automatically.
+                Please try again later or <Link href='/pages/contact' className='underline'>contact us</Link> for help with your order.
               </div>
             )}
-            <p className='mt-4 flex items-center gap-2 text-xs leading-5 text-[#71695d]'>
+            {cart.needsPayment && details.paymentMethod === 'cod' && <p className='mt-4 flex items-center gap-2 text-xs leading-5 text-[#71695d]'>
               <LockKeyhole className='size-4 shrink-0' />
-              Card information is handled only by the enabled payment gateway
-              and is never stored by this website.
-            </p>
+              Pay the courier the final total shown here when your order arrives.
+            </p>}
           </CheckoutPanel>
         </fieldset>
         <CheckoutSummary

@@ -13,6 +13,7 @@ import {
   ShoppingBag
 } from 'lucide-react'
 import { primaryCollection, type CollectionProduct } from '@/lib/catalog/collections'
+import { deliveryPolicy, deliveryTime, exchangeWindow } from '@/lib/commerce/delivery'
 import type { CatalogVariant } from '@/lib/catalog/products'
 import { ProductColorLinks } from '@/components/local/product/product-color-links'
 import { productOptionHref, type ColorLink } from '@/lib/catalog/product-colors'
@@ -266,23 +267,14 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
             <ChevronDown />
           </summary>
           <div>
-            {product.accordions?.delivery ? (
+            <p>{deliveryPolicy} {deliveryTime}</p>
+            {product.accordions?.delivery && (
               <p className='whitespace-pre-line wrap-anywhere'>{product.accordions.delivery}</p>
-            ) : (
-              <>
-                Delivery charges are calculated at checkout. Read our{' '}
-                <Link prefetch={false} href='/pages/shipping' className='underline'>shipping guide</Link> and{' '}
-                <Link prefetch={false} href='/pages/returns' className='underline'>returns policy</Link>.{' '}
-                For exchange eligibility and delivery estimates,{' '}
-                <Link prefetch={false}
-                  href='/pages/contact'
-                  className='text-brand-gold-ink underline underline-offset-4'
-                >
-                  talk to our team
-                </Link>{' '}
-                before ordering.
-              </>
             )}
+            <p>{exchangeWindow} Read our{' '}
+              <Link prefetch={false} href='/pages/shipping' className='underline'>shipping guide</Link> and{' '}
+              <Link prefetch={false} href='/pages/returns' className='underline'>exchange policy</Link>.
+            </p>
           </div>
         </details>
       </div>

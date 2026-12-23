@@ -8,6 +8,7 @@ import { ArrowRight, LockKeyhole, Minus, Plus, ShoppingBag as BagIcon, Trash2 } 
 import { cartRequest } from "@/lib/commerce/cart-client";
 import type { CartSummary } from "@/lib/commerce/cart-types";
 import { CouponCode } from "@/components/local/cart/coupon-code";
+import { deliveryPolicy } from "@/lib/commerce/delivery";
 
 export function ShoppingBag() {
   const router = useRouter();
@@ -37,9 +38,10 @@ export function ShoppingBag() {
         <dl className="mt-7 grid grid-cols-2 gap-y-4 text-sm [&_dd]:text-right">
           <dt>Items subtotal</dt><dd>{cart.subtotal}</dd>
           {cart.hasDiscount ? <><dt className="text-[#4e7354]">Coupon discount</dt><dd className="text-[#4e7354]">−{cart.discount}</dd></> : null}
-          <dt className="border-t border-brand-gold-line pt-4 font-medium">Current total</dt><dd className="border-t border-brand-gold-line pt-4 font-medium">{cart.total}</dd>
+          <dt>Delivery in Pakistan</dt><dd>{cart.estimate?.shipping ?? cart.shipping}</dd>
+          <dt className="border-t border-brand-gold-line pt-4 font-medium">Estimated total</dt><dd className="border-t border-brand-gold-line pt-4 font-medium">{cart.estimate?.total ?? cart.total}</dd>
         </dl>
-        <p className="mt-5 border-t border-brand-gold-line pt-4 text-xs leading-6 text-[#71695d]">Delivery, contact details and available payment methods are confirmed on our HS by Saman checkout.</p>
+        <p className="mt-5 border-t border-brand-gold-line pt-4 text-xs leading-6 text-[#71695d]">{deliveryPolicy} We’ll confirm your total at checkout.</p>
         {cart.errors.map((message) => <p key={message} role="alert" className="mt-3 text-sm text-[#8b4541]">{message}</p>)}
         <button type="button" onClick={proceed} disabled={pending || !!error || !!cart.errors.length} className="mt-6 flex min-h-13 w-full items-center justify-center gap-3 rounded bg-brand-gold-ink px-4 text-sm text-white">Continue to checkout<ArrowRight className="size-4" /></button>
         <p className="mt-4 flex items-center justify-center gap-2 text-xs text-[#71695d]"><LockKeyhole className="size-3.5" />WooCommerce-secured order processing</p>

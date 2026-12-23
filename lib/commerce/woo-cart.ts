@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { commerceReady, wooBaseUrl } from "@/lib/commerce/config";
 import { money, type CartSummary } from "@/lib/commerce/cart-types";
 import { plainText } from "@/lib/commerce/normalize-product";
+import { estimatePakistanDelivery } from "./delivery";
 
 export const CART_COOKIE = "hs_woo_cart";
 type WooCart = {
@@ -44,6 +45,7 @@ export async function storeCart(action = "", body?: object): Promise<WooCart> {
 }
 export function summarizeCart(cart: WooCart): CartSummary {
   const format = (amount: string) => money(amount, cart.totals.currency_code, cart.totals.currency_minor_unit);
+  const estimate = cart.items.length ? estimatePakistanDelivery(cart.totals) : null;
   return {
     ready: true,
     count: cart.items_count,
@@ -52,6 +54,7 @@ export function summarizeCart(cart: WooCart): CartSummary {
     discount: format(cart.totals.total_discount || "0"),
     hasDiscount: Number(cart.totals.total_discount || 0) > 0,
     shipping: format(cart.totals.total_shipping || "0"),
+    estimate: estimate ? { shipping: format(String(estimate.shipping)), total: format(String(estimate.total)) } : undefined,
     tax: format(cart.totals.total_tax || "0"),
     total: format(cart.totals.total_price),
     errors: (cart.errors || []).map((error) => plainText(error.message)),

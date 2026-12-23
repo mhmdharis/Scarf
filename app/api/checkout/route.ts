@@ -4,6 +4,7 @@ import { commerceReady, wooBaseUrl } from "@/lib/commerce/config";
 import { sameOrigin } from "@/lib/commerce/security";
 import { CART_COOKIE, CommerceError, storeCart, summarizeCart } from "@/lib/commerce/woo-cart";
 import { plainText } from "@/lib/commerce/normalize-product";
+import { hasPakistanDelivery } from "@/lib/commerce/delivery";
 import { encodeOrderConfirmationSession, ORDER_CONFIRMATION_COOKIE } from "@/lib/commerce/order-confirmation";
 import { ACCOUNT_COOKIE, accountConfigured, accountHeaders, requestAccount } from "@/lib/commerce/account";
 
@@ -60,8 +61,11 @@ async function checkout(request: Request, placing: boolean) {
     if (!checkoutCart.items.length) return json({ error: "Your bag is empty." }, 409);
     if (checkoutCart.errors.length) return json({ error: checkoutCart.errors[0] }, 409);
     const selectedRates = updatedCart.shipping_rates?.map((pkg) => pkg.shipping_rates.find((rate) => rate.selected)?.rate_id) ?? [];
-    if (checkoutCart.needsShipping && (!updatedCart.has_calculated_shipping || !selectedRates.length || selectedRates.some((rate) => !rate))) {
+    if (!checkoutCart.needsShipping || !updatedCart.has_calculated_shipping || !selectedRates.length || selectedRates.some((rate) => !rate)) {
       return json({ error: "Delivery is unavailable for this address. Check your city, region and postcode." }, 422);
+    }
+    if (country === "PK" && !hasPakistanDelivery(updatedCart.totals)) {
+      return json({ error: "We couldn't confirm the Pakistan delivery fee. Please retry or contact us before ordering." }, 409);
     }
     if (checkoutCart.needsPayment && (!paymentPattern.test(paymentMethod) || !checkoutCart.paymentMethods.includes(paymentMethod))) return json({ error: "Choose an available WooCommerce payment method." }, 409);
     const effectivePayment = checkoutCart.needsPayment ? paymentMethod : "";

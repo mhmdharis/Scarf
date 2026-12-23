@@ -154,6 +154,10 @@ function fabricFor(slugs: string[], fallback: Fabric = "Other"): Fabric {
   return slugs.map(slug => Object.hasOwn(entries, slug) ? entries[slug] : undefined).find(Boolean) ?? fallback;
 }
 
+// Older catalogue entries stay published in WordPress only. New products can still sync normally.
+const wordpressOnlyIds = new Set([19, 20, 21, 22, 25, 26, 32, 35, 42, 43, 62]);
+export const isStorefrontProduct = (id: number) => !wordpressOnlyIds.has(id);
+
 // Previously synced JSON may predate the fabric and colour mappings.
 export function refreshClassification(product: CollectionProduct): CollectionProduct {
   return {

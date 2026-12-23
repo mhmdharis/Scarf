@@ -1,11 +1,12 @@
 import { Plus } from "lucide-react";
 import { SiteContainer } from "@/components/local/site-container";
+import { deliveryPolicy, deliveryTime, exchangeWindow } from "@/lib/commerce/delivery";
 
 const questions = [
   { question: "Can you help me choose a fabric or shade?", answer: "Absolutely. Tell us how you like to style your hijab, the occasion and the colours you have in mind. Sharing the name of a scarf you’re considering helps us understand the look you love." },
   { question: "What should I include in an order enquiry?", answer: "Please include your order number and a short description of what you need help with. Never share your password, full card number or payment security code." },
-  { question: "How can I ask about a return or exchange?", answer: "Choose “Returns & exchanges” in your message and include the order number, item name and the reason for your request. Our team can help you check the available options for your order." },
-  { question: "Where can I ask about delivery?", answer: "Message our team with your city and the item you’re interested in. If you have already placed an order, include your order number so we can help with your delivery enquiry." },
+  { question: "How can I ask about a return or exchange?", answer: `${exchangeWindow} Choose “Returns & exchanges” in the form and include the order number, item name and reason for your request.` },
+  { question: "How much does delivery cost and how long does it take?", answer: `${deliveryPolicy} ${deliveryTime}` },
   { question: "Can I get in touch about a collaboration?", answer: "We’d love to hear your idea. Choose “Collaboration” and tell us about yourself, your social profile and what you have in mind." },
 ];
 

@@ -22,7 +22,7 @@ export function CheckoutSummary ({
   error: string
 }) {
   return (
-    <aside className='space-y-4 xl:sticky xl:top-28'>
+    <aside className='space-y-4 xl:sticky xl:top-[calc(var(--site-header-height)+1rem)]'>
       <section className='rounded-xl border border-[#ded8ce] bg-white p-5 sm:p-7'>
         <p className='text-(length:--site-text-label) font-medium uppercase tracking-[0.2em] text-brand-gold-ink'>
           Your order
@@ -59,11 +59,11 @@ export function CheckoutSummary ({
             </>
           ) : null}
           <dt className='text-[#71695d]'>Shipping</dt>
-          <dd>{reviewed ? (cart.needsShipping ? cart.shipping : 'Not required') : checking ? 'Calculating…' : 'Awaiting address'}</dd>
+          <dd>{reviewed ? cart.shipping : cart.estimate?.shipping ?? 'Awaiting address'}</dd>
           <dt className='text-[#71695d]'>Tax</dt>
           <dd>{cart.tax}</dd>
           <dt className='mt-1 border-t border-[#ded8ce] pt-4 font-heading text-base font-medium'>{reviewed ? 'Final total' : 'Estimated total'}</dt>
-          <dd className='mt-1 border-t border-[#ded8ce] pt-4 font-heading text-lg font-medium'>{cart.total}</dd>
+          <dd className='mt-1 border-t border-[#ded8ce] pt-4 font-heading text-lg font-medium'>{reviewed ? cart.total : cart.estimate?.total ?? cart.total}</dd>
         </dl>
 
         {cart.errors.map(message => (
@@ -91,7 +91,7 @@ export function CheckoutSummary ({
         ) : null}
         {!canPay ? (
           <p className='mt-3 text-center text-xs leading-5 text-[#8a5f35]'>
-            Complete the cart requirements and enable a WooCommerce payment method to place the order.
+            Please check your bag and available payment options before continuing.
           </p>
         ) : null}
       </section>

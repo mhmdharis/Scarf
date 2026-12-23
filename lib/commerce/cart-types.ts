@@ -9,6 +9,7 @@ export type CartSummary = {
   discount: string;
   hasDiscount: boolean;
   shipping: string;
+  estimate?: { shipping: string; total: string };
   tax: string;
   total: string;
   errors: string[];

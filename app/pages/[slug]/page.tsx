@@ -11,6 +11,8 @@ import { breadcrumbs, pageMetadata, productPath } from "@/lib/seo/storefront";
 import { StructuredData } from "@/components/local/structured-data";
 import { helpPages } from "@/lib/help-pages";
 import { lookbooks } from "@/lib/lookbooks";
+import { collections } from "@/lib/catalog/collections";
+import { guidePath } from "@/lib/catalog/buying-guides";
 
 const collectionSlug = "lookbooks";
 const collectionTitle = "Hijab styling ideas & lookbooks";
@@ -23,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/pages/[slug]">): 
   const title = slug === collectionSlug ? collectionTitle : edit?.title ?? help?.title;
   if (!title) notFound();
   return pageMetadata({
-    path: "/pages/" + slug, title, article: !!edit,
+    path: "/pages/" + slug, title, article: !!edit || "/pages/" + slug === guidePath,
     description: edit?.description ?? help?.intro ?? collectionIntro,
     image: edit ? { src: edit.image, alt: edit.imageAlt } : undefined,
   });
@@ -35,9 +37,15 @@ function PageAction({ href, label }: { href: string; label: string }) {
   </Link>;
 }
 
-function ArticleSections({ sections }: { sections: { title: string; text: string }[] }) {
+function ArticleSections({ sections, available }: { sections: { title: string; text: string; slug?: string }[]; available?: string[] }) {
   return <div className="divide-y divide-brand-gold-line [&_section]:py-6 [&_h2]:font-heading [&_h2]:text-xl [&_p]:mt-2 [&_p]:leading-7 [&_p]:text-[#686057]">
-    {sections.map(({ title, text }) => <section key={title}><h2>{title}</h2><p>{text}</p></section>)}
+    {sections.map(({ title, text, slug }) => {
+      const collection = slug && collections.find(item => item.slug === slug);
+      const href = "/collections/" + slug;
+      return <section key={title}><h2>{title}</h2><p>{text}</p>
+        {collection && available?.includes(href) && <PageAction label={collection.title} href={href} />}
+      </section>;
+    })}
   </div>;
 }
 
@@ -89,7 +97,7 @@ export default async function ContentPage({ params }: PageProps<"/pages/[slug]">
             <h1 className="font-heading text-4xl tracking-tight sm:text-5xl">{help.title}</h1>
             <p className="mt-4 text-lg leading-7 text-[#686057]">{help.intro}</p>
           </header>
-          <ArticleSections sections={help.sections} />
+          <ArticleSections sections={help.sections} available={help.sections.some(section => section.slug) ? await navigationPaths() : undefined} />
           <div className="flex flex-wrap gap-x-6">
             <PageAction {...help.action} />
             {slug === "terms-of-service" && <>
@@ -97,6 +105,10 @@ export default async function ContentPage({ params }: PageProps<"/pages/[slug]">
               <PageAction href="/pages/returns" label="Returns & exchanges" />
             </>}
             {slug === "care-guide" && <PageAction href="/collections/all" label="Browse hijabs" />}
+            {topic.path === guidePath && <>
+              <PageAction href="/pages/care-guide" label="Scarf care guide" />
+              <PageAction href="/pages/contact#contact-message" label="Ask about a shade or size" />
+            </>}
           </div>
         </article> : null}
       </SiteContainer>

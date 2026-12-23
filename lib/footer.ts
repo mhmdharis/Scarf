@@ -27,6 +27,7 @@ export const footerGroups = [
     title: "A little help",
     links: [
       { label: "Contact us", href: "/pages/contact" },
+      { label: "Hijab buying guide", href: "/pages/hijab-buying-guide" },
       { label: "Shipping information", href: "/pages/shipping" },
       { label: "Returns & exchanges", href: "/pages/returns" },
       { label: "Scarf care guide", href: "/pages/care-guide" },

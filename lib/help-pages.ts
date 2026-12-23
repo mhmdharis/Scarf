@@ -1,13 +1,26 @@
 import { deliveryPolicy, deliveryTime, exchangeWindow } from "./commerce/delivery";
+import { fabricComparison } from "./catalog/buying-guides";
 
 type HelpPage = {
   title: string;
   intro: string;
-  sections: { title: string; text: string }[];
+  sections: { title: string; text: string; slug?: string }[];
   action: { label: string; href: string };
 };
 
 export const helpPages: Record<string, HelpPage> = {
+  "hijab-buying-guide": {
+    title: "Hijab buying guide for Pakistan",
+    intro: "Compare chiffon, Turkish Lawn and Crinkle Silk hijabs by drape, coverage and occasion. Learn how to check size, choose a shade and plan a gift.",
+    sections: [
+      ...fabricComparison,
+      { title: "Measure a scarf you already reach for", text: "Lay it flat, without pulling. Write down its length and width in inches and measure any fringe separately. Put it on again and note how much you fold in at the hairline. A scarf that is long enough to wrap twice can still feel too narrow at the front." },
+      { title: "Check coverage and colour together", text: "Look at one layer against both a light and a dark surface in daylight. Repeat with a fold where the fabric crosses your chest. If you need a close colour match, ask us for a side-by-side view of your two shortlisted shades and mention the outfit colour." },
+      { title: "Choose a fastener for your wrap", slug: "hijab-pins", text: "Try the shape before adding a pin. If the edge shifts, an undercap can help. If the loose end moves, secure the overlapping layers at the shoulder. Choose a magnet if you prefer to avoid piercing the fabric." },
+      { title: "Buying a gift", slug: "gift-sets", text: "For a coordinated outfit, the Black Elegance set includes a scarf, undercap and magnetic pin. A bouquet gives four hijabs in gift wrapping. To pick individual shades, add the empty gift box and your chosen pieces separately." },
+    ],
+    action: { label: "Find a scarf for your outfit", href: "/style-finder" },
+  },
   shipping: {
     title: "Shipping & cash on delivery",
     intro: deliveryPolicy,

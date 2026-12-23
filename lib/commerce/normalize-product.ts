@@ -18,7 +18,7 @@ export type WooVariation = {
   image?: WooImage; attributes: { name: string; option: string }[];
 };
 export function plainText(value: string) {
-  return value.replace(/<\/(?:p|li|div)>|<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, "")
+  return value.replace(/<\/(?:p|li|div|h[2-4])>|<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, "")
     .replace(/&amp;/g, "&").replace(/&#0*39;|&apos;/g, "'").replace(/&quot;/g, '"')
     .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ")
     .replace(/&times;|&#215;/g, "×").replace(/&ndash;|&#8211;/g, "–").replace(/&#8217;|&rsquo;/g, "’")

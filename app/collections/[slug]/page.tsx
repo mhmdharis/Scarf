@@ -10,6 +10,8 @@ import { SiteFooter } from "@/components/local/site-footer";
 import { CollectionHero } from "@/components/local/shop/collection-hero";
 import { CollectionShop } from "@/components/local/shop/collection-shop";
 import { CollectionHelp } from "@/components/local/shop/collection-help";
+import { BuyingGuide } from "@/components/local/shop/buying-guide";
+import { collectionGuide } from "@/lib/catalog/buying-guides";
 
 export const dynamic = "force-dynamic";
 const loadCollection = cache(async (slug: string) => {
@@ -41,15 +43,17 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/col
 
 export default async function CollectionPage({ params }: PageProps<"/collections/[slug]">) {
   const catalog = await loadCollection((await params).slug);
+  const hasGuide = catalog.products.length > 0 && !!collectionGuide(catalog.collection.slug);
   return (
     <div className="min-h-screen bg-[#fbfaf8] text-[#302a23]">
       <StructuredData data={breadcrumbs({ name: catalog.label, path: "/collections/" + encodeURIComponent(catalog.collection.slug) })} />
       <SiteHeader />
       <main className="[&_button]:cursor-pointer [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-4 [&_a]:focus-visible:outline-brand-gold-ink [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-offset-4 [&_button]:focus-visible:outline-brand-gold-ink">
-        <CollectionHero collection={catalog.collection} links={catalog.links} />
+        <CollectionHero collection={catalog.collection} links={catalog.links} hasGuide={hasGuide} />
         <Suspense fallback={<div role="status" className="min-h-96 p-12 text-center">Loading your collection…</div>}>
           <CollectionShop key={catalog.collection.slug} products={catalog.products} collection={catalog.collection} />
         </Suspense>
+        {hasGuide && <BuyingGuide slug={catalog.collection.slug} links={catalog.links} />}
         <CollectionHelp />
       </main>
       <SiteFooter />

@@ -11,7 +11,7 @@ import { SiteContainer } from "@/components/local/site-container";
 import { ProductDetails } from "@/components/local/product/product-details";
 import { ProductGuide } from "@/components/local/product/product-guide";
 import { ProductReviews } from "@/components/local/product/product-reviews";
-import { commerceReady, wooBaseUrl } from "@/lib/commerce/config";
+import { commerceReady } from "@/lib/commerce/config";
 import { deliveryRupees, deliveryTime } from "@/lib/commerce/delivery";
 import { swatchFor } from "@/lib/commerce/normalize-product";
 import { colorLink, colorProductsFor, selectedProductOption } from "@/lib/catalog/product-colors";
@@ -66,8 +66,7 @@ export default async function ProductPage(props: Props) {
         </SiteContainer>
         <ProductGuide product={product} catalog={catalog} />
         {process.env.WOOCOMMERCE_URL && <SiteContainer>
-          <ProductReviews key={product.id} id={product.source.externalId} name={product.name}
-            href={wooBaseUrl() + "/product/" + encodeURIComponent(product.slug) + "/#reviews"} />
+          <ProductReviews key={product.id} id={product.source.externalId} name={product.name} />
         </SiteContainer>}
         <Suspense>
           <RelatedScarves products={relatedProducts(product, catalog).map(cardProduct)} />

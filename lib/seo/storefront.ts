@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { CatalogProduct, CatalogVariant } from "../catalog/products";
+import type { CollectionProduct } from "../catalog/collections";
 
 export const siteOrigin = "https://hsbysaman.com";
 export const brand = "HS by Saman";
@@ -59,7 +60,30 @@ export function productPath(product: Pick<CatalogProduct, "slug">) {
   return "/products/" + encodeURIComponent(product.slug);
 }
 
-export function productSchema(product: CatalogProduct, option: CatalogVariant, description: string, category: string) {
+type LocalDelivery = { fee: number; estimate: string };
+
+// Keep the WooCommerce title intact unless it follows our fabric – shade convention.
+export function productSearchCopy(product: CatalogProduct, option: CatalogVariant, delivery: LocalDelivery) {
+  const [style, shade] = product.name.split(" – ");
+  const shadeFirst = product.colorGroup && shade && shade === option.color && style.endsWith("Hijab")
+    ? shade + " " + style.replace(/^Premium Crinkle Silk Hijab$/, "Crinkle Silk Hijab")
+    : undefined;
+  const title = shadeFirst ? shadeFirst + " in Pakistan" : product.name;
+  const price = option.price > 0 ? " for Rs. " + option.price.toLocaleString("en-PK") : "";
+  const intro = (shadeFirst || product.name) + price + ".";
+  const summary = (product.shortDescription || product.description || "").replace(/\s+/g, " ").trim();
+  const shipping = product.currency === "PKR" ? " Delivery across Pakistan for Rs. " + delivery.fee + " per order." : "";
+  const text = [intro, summary].filter(Boolean).join(" ");
+  // Keep the product facts ahead of delivery copy, without cutting a sentence short.
+  const description = text.length + shipping.length <= 165 ? text + shipping
+    : text.length <= 165 ? text : text.slice(0, 161).replace(/\s+\S*$/, "") + "…";
+  return { title, description };
+}
+
+export function productSchema(
+  product: CollectionProduct, option: CatalogVariant, description: string, category: string,
+  delivery?: LocalDelivery,
+) {
   const url = siteUrl(productPath(product));
   const optionUrl = product.commerce?.type === "variable" && option.wooId !== null
     ? url + "?variant=" + option.wooId : url;
@@ -71,7 +95,9 @@ export function productSchema(product: CatalogProduct, option: CatalogVariant, d
     url, name: product.name, description, category, brand: { "@type": "Brand", name: brand },
     image: images.map(image => publicImage(image.src)),
     sku: option.sku || product.sku,
-    color: product.color !== "Original" ? product.color : undefined,
+    color: option.color !== "Original" ? option.color : undefined,
+    material: product.fabric === "Other" ? undefined : product.fabric,
+    size: product.size,
     // Only explicit WooCommerce sibling groups represent colour variants.
     isVariantOf: product.colorGroup ? {
       "@type": "ProductGroup", productGroupID: product.colorGroup,
@@ -80,6 +106,14 @@ export function productSchema(product: CatalogProduct, option: CatalogVariant, d
     offers: product.commerce?.synced && (option.price > 0 || available) ? {
       "@type": "Offer", url: optionUrl, price: option.price, priceCurrency: product.currency,
       availability: "https://schema.org/" + availability,
+      shippingDetails: delivery && product.currency === "PKR" ? {
+        "@type": "OfferShippingDetails",
+        shippingRate: { "@type": "MonetaryAmount", value: delivery.fee, currency: product.currency },
+        shippingDestination: { "@type": "DefinedRegion", addressCountry: "PK" },
+        // The store quotes a total window, with no separate handling and transit estimates.
+        deliveryTime: { "@type": "ShippingDeliveryTime", description: delivery.estimate },
+        shippingSettingsLink: siteUrl("/pages/shipping"),
+      } : undefined,
       seller: { "@type": "Organization", name: brand, url: siteOrigin },
     } : undefined,
   };

@@ -18,7 +18,11 @@ export type WooVariation = {
   image?: WooImage; attributes: { name: string; option: string }[];
 };
 export function plainText(value: string) {
-  return value.replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/&#0*39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").trim();
+  return value.replace(/<\/(?:p|li|div)>|<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, "")
+    .replace(/&amp;/g, "&").replace(/&#0*39;|&apos;/g, "'").replace(/&quot;/g, '"')
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ")
+    .replace(/&times;|&#215;/g, "×").replace(/&ndash;|&#8211;/g, "–").replace(/&#8217;|&rsquo;/g, "’")
+    .replace(/\s*\n\s*/g, "\n").trim();
 }
 function images(entries: WooImage[], name: string): CatalogProduct["images"] {
   return entries.filter((image) => {
@@ -181,14 +185,14 @@ export function normalizeProduct(product: WooProduct, variations: WooVariation[]
   const parentColor = colors[0] || "Original";
   const groupValue = product.meta_data?.find((entry) => entry.key === "_hs_color_group")?.value;
   const colorGroup = typeof groupValue === "string" && /^[a-z0-9][a-z0-9_-]{0,79}$/i.test(groupValue.trim()) ? groupValue.trim().toLowerCase() : undefined;
-  const accordionText = (key: string) => {
+  const metaText = (key: string) => {
     const value = product.meta_data?.find((entry) => entry.key === key)?.value;
     return typeof value === "string" ? plainText(value) || undefined : undefined;
   };
   const accordions = {
-    details: accordionText("_hs_accordion_details"),
-    care: accordionText("_hs_accordion_care"),
-    delivery: accordionText("_hs_accordion_delivery"),
+    details: metaText("_hs_accordion_details"),
+    care: metaText("_hs_accordion_care"),
+    delivery: metaText("_hs_accordion_delivery"),
   };
   const variant = (source: WooVariation): CatalogVariant => {
     const attributes = source.attributes.map((a) => ({ name: plainText(a.name), option: plainText(a.option) }));
@@ -216,5 +220,8 @@ export function normalizeProduct(product: WooProduct, variations: WooVariation[]
   const fabric = fabricFor(slugs);
   const tabs = (["new-in", "best-sellers", "occasion"] as ProductTabId[]).filter((tab) => slugs.includes(tab));
   const shade = matchSwatch(selected.color)?.family ?? "Printed";
-  return { id: `woo-${product.id}`, source: { provider: "woocommerce", externalId: product.id }, sku: product.sku?.trim() || undefined, slug: product.slug, name, description: plainText(product.description || ""), shortDescription: plainText(product.short_description || ""), accordions: accordions.details || accordions.care || accordions.delivery ? accordions : undefined, colorGroup, color: selected.color, price: selected.price, currency: "PKR", images: parentImages.length ? parentImages : selected.images, stockStatus: variants.some((v) => v.purchasable) ? "in-stock" : "sold-out", colorCount: new Set(variants.map((v) => v.color)).size, tabs, fabric, shade, taxonomySlugs: [...new Set(slugs)], categoryIds, onSale: product.on_sale === true, variants, commerce: { synced: true, purchasable: variants.some((v) => v.purchasable), type: product.type as "simple" | "variable" } };
+  return { id: `woo-${product.id}`, source: { provider: "woocommerce", externalId: product.id },
+    sku: product.sku?.trim() || undefined, size: metaText("_hs_size"), compareSku: metaText("_hs_compare_sku"),
+    slug: product.slug, name, description: plainText(product.description || ""), shortDescription: plainText(product.short_description || ""),
+    accordions: accordions.details || accordions.care || accordions.delivery ? accordions : undefined, colorGroup, color: selected.color, price: selected.price, currency: "PKR", images: parentImages.length ? parentImages : selected.images, stockStatus: variants.some((v) => v.purchasable) ? "in-stock" : "sold-out", colorCount: new Set(variants.map((v) => v.color)).size, tabs, fabric, shade, taxonomySlugs: [...new Set(slugs)], categoryIds, onSale: product.on_sale === true, variants, commerce: { synced: true, purchasable: variants.some((v) => v.purchasable), type: product.type as "simple" | "variable" } };
 }

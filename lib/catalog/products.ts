@@ -8,6 +8,9 @@ export type CatalogTab = {
 
 export type CatalogProduct = {
   sku?: string;
+  /** Optional, product-specific WooCommerce fields. Never infer measurements from the collection. */
+  size?: string;
+  compareSku?: string;
   /** Explicit sibling-product family, never inferred from fabric or title. */
   colorGroup?: string;
   variants?: CatalogVariant[];

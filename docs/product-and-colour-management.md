@@ -37,3 +37,13 @@ The product-update webhook fetches the saved fields from WooCommerce and writes 
 ## Checkout
 
 The customer stays on `/checkout` for contact details, delivery address and order summary. WooCommerce remains responsible for live totals, inventory and order creation. Only payment methods returned by the WooCommerce Store API are offered; raw card details are never posted to the Next.js application.
+
+## Search and product page copy
+
+Use the WooCommerce short description for the summary next to the price. The storefront also uses it for search previews. Write styling or buying advice in the long description. Use separate paragraphs and put the shade comparison in the final paragraph. The storefront displays plain text from these fields.
+
+Set `_hs_compare_sku` to the SKU of another published product in the same colour group, or another ungrouped accessory for a gift or pin pack. The storefront resolves the SKU against the synced catalog and links only to an in-stock alternative. If the link is unavailable, the description still appears. Keep the comparison text current when retiring a shade.
+
+Only add `_hs_size` when the measurement and unit are confirmed for that specific SKU. Leave it empty for unverified measurements. For a different size per variation, use WooCommerce variation attributes instead. Use `_hs_accordion_details` for pack contents and `_hs_accordion_care` for product-specific care guidance.
+
+Keep existing public slugs stable. After a product update, verify the new content and SKU in the storefront following the signed webhook. A new storefront field needs a refresh of the corresponding catalog snapshots after deployment.

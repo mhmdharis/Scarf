@@ -17,7 +17,7 @@ import { deliveryPolicy, deliveryTime, exchangeWindow } from '@/lib/commerce/del
 import type { CatalogVariant } from '@/lib/catalog/products'
 import { ProductColorLinks } from '@/components/local/product/product-color-links'
 import { productOptionHref, type ColorLink } from '@/lib/catalog/product-colors'
-import { productStory } from '@/lib/catalog/product-details'
+import { productCare, productStory } from '@/lib/catalog/product-details'
 import { cartRequest } from '@/lib/commerce/cart-client'
 
 type Props = {
@@ -111,7 +111,7 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
         </span>
       </div>
       <p className='mt-6 text-sm leading-7 text-[#71695d]'>
-        {productStory(product)}
+        {product.shortDescription || productStory(product)}
       </p>
       {hasColour && <ProductColorLinks
         product={product}
@@ -233,37 +233,38 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
       <div data-product-accordion className='mt-6 divide-y divide-[#e6e0d6] border-y border-[#e6e0d6] [overflow-anchor:none] md:min-h-[21rem] [&_summary]:flex [&_summary]:min-h-14 [&_summary]:cursor-pointer [&_summary]:list-none [&_summary]:items-center [&_summary]:justify-between [&_summary]:gap-3 [&_summary]:font-heading [&_summary]:text-sm [&_summary::-webkit-details-marker]:hidden [&_summary_svg]:size-4 [&_details[open]_summary_svg]:rotate-180 [&_details>div]:pb-5 [&_details>div]:text-sm [&_details>div]:leading-6 [&_details>div]:text-[#71695d]'>
         <details open={openDetail === 'details'}>
           <summary onClick={event => { event.preventDefault(); toggleDetail('details') }}>
-            The finer details
+            {accessory ? 'What’s included?' : 'What are the fabric and shade details?'}
             <ChevronDown />
           </summary>
           <div>
             <dl className='grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 [&_dd]:text-right'>
-              <dt>Collection</dt>
-              <dd>{collection.title}</dd>
+              <dt>{accessory ? 'Collection' : 'Fabric'}</dt>
+              <dd>{accessory || product.fabric === 'Other' ? collection.title : product.fabric}</dd>
               {variant.label !== 'Original' && <><dt>Shade / option</dt><dd>{variant.label}</dd></>}
+              {product.size && <><dt>Size</dt><dd>{product.size}</dd></>}
               <dt>Product reference</dt>
               <dd>{variant.sku || product.sku || 'HS-' + product.source.externalId}</dd>
             </dl>
             <p className='mt-4 whitespace-pre-line wrap-anywhere text-xs leading-5'>
               {product.accordions?.details ?? (accessory
-                ? 'Check the item description for the contents of this set or pack. Contact us if you have questions before ordering.'
-                : 'Colours may look different in indoor light and on your screen. Ask us for measurements or fabric details before placing an order.')}
+                ? 'For questions about the contents of this pack, contact us before ordering.'
+                : 'Colour can vary with lighting and screen settings. For a close match, compare the shades on the same screen in daylight.')}
             </p>
           </div>
         </details>
         {(!accessory || product.accordions?.care) && <details open={openDetail === 'care'}>
           <summary onClick={event => { event.preventDefault(); toggleDetail('care') }}>
-            {accessory ? 'Care instructions' : 'Care for your scarf'}
+            {accessory ? 'How do I care for this item?' : 'How do I care for this hijab?'}
             <ChevronDown />
           </summary>
           <div className='whitespace-pre-line wrap-anywhere'>
-            {product.accordions?.care ?? 'Always follow the care label supplied with your scarf. Ask our team for fabric-specific washing and ironing instructions before cleaning.'}
+            {productCare(product)}
             {!accessory && <Link prefetch={false} href='/pages/care-guide' className='ml-1 underline underline-offset-4'>Read the scarf care guide</Link>}
           </div>
         </details>}
         <details open={openDetail === 'delivery'}>
           <summary onClick={event => { event.preventDefault(); toggleDetail('delivery') }}>
-            Delivery &amp; exchanges
+            When will it arrive and can I exchange it?
             <ChevronDown />
           </summary>
           <div>

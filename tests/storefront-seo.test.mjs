@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { breadcrumbs, isStorefrontHost, pageMetadata, productSchema, serializeSchema, siteUrl } from "../lib/seo/storefront.ts";
+import { breadcrumbs, isStorefrontHost, pageMetadata, productSchema, productSearchCopy, serializeSchema, siteUrl } from "../lib/seo/storefront.ts";
+import { productGuide } from "../lib/catalog/product-details.ts";
+import { deliveryRupees, deliveryTime } from "../lib/commerce/delivery.ts";
 import { catalogCollections, collectionAlias, filterCollectionProducts, parseShopFilters, primaryCollection } from "../lib/catalog/collections.ts";
 import { colorLink } from "../lib/catalog/product-colors.ts";
 import { normalizeProduct, refreshClassification } from "../lib/commerce/normalize-product.ts";
@@ -23,6 +25,51 @@ test("only the chosen HTTPS storefront host is eligible for indexing", () => {
   assert.equal(meta.robots.index, false);
   assert.equal(meta.openGraph.url, meta.alternates.canonical);
   assert.equal(meta.twitter.images[0].url, meta.openGraph.images[0].url);
+});
+
+test("WooCommerce facts survive sync and support a real comparison without changing prices", () => {
+  const item = normalizeProduct({
+    id: 109, name: "Turkish Lawn Hijab – Camel", slug: "turkish-lawn-hijab-camel", sku: "HS-TL-CAMEL",
+    status: "publish", stock_status: "instock", type: "simple", price: "650", purchasable: true,
+    attributes: [{ name: "Color", options: ["Camel"] }], categories: [{ slug: "turkish-lawn" }],
+    description: "<p>Style with ivory.</p><p>Compare with Clay Brown.</p>",
+    short_description: "<p>Fringed Turkish Lawn, 72 &#215; 34 inches.</p>",
+    meta_data: [{key: "_hs_color_group", value: "hs-turkish-lawn"}, {key: "_hs_compare_sku", value: "HS-TL-CLAY"},
+      {key: "_hs_size", value: "72 × 34 inches"}], images: [],
+  }, []);
+  const other = { ...item, id: "woo-151", sku: "HS-TL-CLAY" };
+  const guide = productGuide(item, [item, other]);
+  assert.deepEqual(guide.paragraphs, ["Style with ivory."]);
+  assert.equal(guide.comparison, "Compare with Clay Brown.");
+  assert.equal(guide.alternative, other);
+  for (const changed of [{ colorGroup: "different" }, { stockStatus: "sold-out" }, { sku: "unrelated" }]) {
+    const fallback = productGuide(item, [item, { ...other, ...changed }]);
+    assert.equal(fallback.alternative, undefined);
+    assert.equal(fallback.paragraphs.length, 2);
+  }
+  const option = item.variants[0];
+  const delivery = { fee: deliveryRupees, estimate: deliveryTime };
+  const meta = productSearchCopy(item, option, delivery);
+  assert.equal(meta.title, "Camel Turkish Lawn Hijab in Pakistan");
+  assert.match(meta.description, /Rs\. 650/);
+  assert.match(meta.description, /72 × 34 inches/);
+  const data = productSchema(item, option, item.description, "Turkish lawn hijabs", delivery);
+  assert.equal(data.sku, "HS-TL-CAMEL");
+  assert.equal(data.material, "Turkish Lawn");
+  assert.equal(data.size, "72 × 34 inches");
+  assert.equal(data.offers.shippingDetails.shippingRate.value, 250);
+  assert.equal(data.offers.shippingDetails.shippingDestination.addressCountry, "PK");
+  assert.equal(data.offers.shippingDetails.deliveryTime.description, deliveryTime);
+  assert.equal(data.offers.price, 650);
+});
+
+test("products without measurements or reviews do not acquire invented product claims", () => {
+  const item = { ...make("gift-sets"), name: "Black Elegance Hijab Set – 3 Pieces", description: "A gift set.", shortDescription: "" };
+  const option = item.variants[0];
+  assert.equal(productGuide(item, [item]), null);
+  assert.equal(productSearchCopy(item, option, { fee: 250, estimate: "" }).title, item.name);
+  const data = productSchema(item, option, item.description, "Gift sets");
+  for (const key of ["size", "material", "aggregateRating", "review"]) assert.equal(data[key], undefined);
 });
 
 test("schema follows the selected offer and a missing SKU is never invented", () => {

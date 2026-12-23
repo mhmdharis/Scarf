@@ -28,9 +28,11 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/col
   const { collection, products } = await loadCollection(slug);
   const query = await searchParams;
   const filtered = ["q", "shade", "fabric", "price", "stock", "page"].some(key => key in query);
+  const title = collection.slug === "gift-sets" ? "Hijab Gift Sets, Boxes & Bouquets in Pakistan"
+    : collection.fabric || collection.taxonomy ? collection.title + " online in Pakistan" : collection.title;
   return pageMetadata({
     path: "/collections/" + encodeURIComponent(slug),
-    title: collection.title,
+    title,
     description: collection.description,
     image: products[0]?.images[0],
     noindex: !products.length || filtered,

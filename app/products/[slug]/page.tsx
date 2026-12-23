@@ -9,16 +9,19 @@ import { SiteHeader } from "@/components/local/site-header";
 import { SiteFooter } from "@/components/local/site-footer";
 import { SiteContainer } from "@/components/local/site-container";
 import { ProductDetails } from "@/components/local/product/product-details";
+import { ProductGuide } from "@/components/local/product/product-guide";
 import { commerceReady } from "@/lib/commerce/config";
+import { deliveryRupees, deliveryTime } from "@/lib/commerce/delivery";
 import { swatchFor } from "@/lib/commerce/normalize-product";
 import { colorLink, colorProductsFor, selectedProductOption } from "@/lib/catalog/product-colors";
 import { primaryCollection } from "@/lib/catalog/collections";
-import { breadcrumbs, pageMetadata, productPath, productSchema } from "@/lib/seo/storefront";
+import { breadcrumbs, pageMetadata, productPath, productSchema, productSearchCopy } from "@/lib/seo/storefront";
 import { StructuredData } from "@/components/local/structured-data";
 import { RelatedScarves } from "@/components/local/product/related-scarves";
 
 export const dynamic = "force-dynamic";
 type Props = PageProps<"/products/[slug]">;
+const shipping = { fee: deliveryRupees, estimate: deliveryTime };
 
 async function productData({ params, searchParams }: Props) {
   const { slug } = await params;
@@ -31,13 +34,9 @@ async function productData({ params, searchParams }: Props) {
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const { product, variant } = await productData(props);
-  const price = variant.price.toLocaleString("en-PK");
-  const summary = productStory(product).replace(/\s+/g, " ").trim();
-  const prefix = product.name + (variant.price > 0 ? " for Rs. " + price : "") + ". ";
-  const text = prefix + summary;
   return pageMetadata({
-    path: productPath(product), title: product.name, image: variant.images[0],
-    description: text.length <= 165 ? text : text.slice(0, 161).replace(/\s+\S*$/, "") + "…",
+    path: productPath(product), image: variant.images[0],
+    ...productSearchCopy(product, variant, shipping),
   });
 }
 
@@ -46,9 +45,11 @@ export default async function ProductPage(props: Props) {
   const category = primaryCollection(product);
   const colors = colorProductsFor(product, catalog).map(item => colorLink(item, swatchFor(item.color)));
   const parent = { name: category.title, path: "/collections/" + category.slug };
+  const description = [...new Set([product.shortDescription, productStory(product)].filter(Boolean))]
+    .join(" ").replace(/\s+/g, " ");
   return (
     <div className="min-h-screen bg-[#fbfaf8] pb-20 text-[#302a23] md:pb-0">
-      <StructuredData data={productSchema(product, variant, productStory(product), category.title)} />
+      <StructuredData data={productSchema(product, variant, description, category.title, shipping)} />
       <StructuredData data={breadcrumbs(parent, { name: product.name, path: productPath(product) })} />
       <SiteHeader />
       <main className="[&_button]:cursor-pointer [&_button]:font-heading [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-4 [&_a]:focus-visible:outline-brand-gold-ink [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-offset-4 [&_button]:focus-visible:outline-brand-gold-ink [&_summary]:focus-visible:outline-2 [&_summary]:focus-visible:outline-brand-gold-ink">
@@ -62,6 +63,7 @@ export default async function ProductPage(props: Props) {
             <ProductDetails product={product} colors={colors} variant={variant} ready={commerceReady()} />
           </Suspense>
         </SiteContainer>
+        <ProductGuide product={product} catalog={catalog} />
         <Suspense>
           <RelatedScarves products={relatedProducts(product, catalog).map(cardProduct)} />
         </Suspense>

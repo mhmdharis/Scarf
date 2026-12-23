@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import Link from 'next/link'
 import { ArrowRight, LockKeyhole, RotateCcw, ShieldCheck } from 'lucide-react'
 import type { CartSummary } from '@/lib/commerce/cart-types'
 
@@ -70,7 +71,9 @@ export function CheckoutSummary ({
           <p key={message} role='alert' className='mb-3 text-sm text-[#93483e]'>{message}</p>
         ))}
         {error ? (
-          <p role='alert' className='mb-3 rounded-md border border-[#d9b6ad] bg-[#f8efeb] p-3 text-sm leading-5'>{error}</p>
+          <p role='alert' className='mb-3 rounded-md border border-[#d9b6ad] bg-[#f8efeb] p-3 text-sm leading-5'>
+            {error}{' '}<Link className='underline underline-offset-2' href='/pages/contact#contact-message' target='_blank' rel='noopener noreferrer'>Get help (new tab)</Link>
+          </p>
         ) : null}
 
         <button

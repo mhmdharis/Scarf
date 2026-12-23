@@ -74,6 +74,9 @@ export function AccountForm({ initialMode = "login", afterLogin = "/account" }: 
       <button disabled={busy} className="min-h-12 rounded-md bg-brand-gold-ink px-4 font-heading text-white disabled:opacity-60">{busy ? "Please wait…" : buttons[mode]}</button>
     </form>
     {feedback ? <p role="status" className={`mt-4 text-sm ${feedback.error ? "text-[#8a3527]" : "text-brand-gold-ink"}`}>{feedback.message}</p> : null}
+    {feedback && !feedback.error && (mode === "forgot" || mode === "register") ? (
+      <p className="mt-3 text-sm leading-6">Still waiting? Check the address you entered or <Link className="underline" href="/pages/contact#contact-message">contact us</Link>. Never share your password or reset link. You can also check out as a guest.</p>
+    ) : null}
     <div className="mt-6 flex flex-wrap gap-4 text-sm text-brand-gold-ink [&_a]:underline [&_button]:underline">
       {reset ? <Link href="/account?mode=forgot">Request another link</Link> : <>
         {mode !== "login" ? <button type="button" disabled={busy} onClick={() => switchMode("login")}>Back to sign in</button> : null}

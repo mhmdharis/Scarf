@@ -16,6 +16,7 @@ export const footerGroups = [
     title: "The HS by Saman world",
     links: [
       { label: "Our story", href: "/pages/our-story" },
+      { label: "Hijab styling guides", href: "/blog" },
       { label: "Lookbooks", href: "/pages/lookbooks" },
       { label: "The botanical edit", href: "/pages/the-botanical-edit" },
       { label: "Everyday ease", href: "/pages/everyday-ease" },

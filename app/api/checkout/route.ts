@@ -37,6 +37,8 @@ async function checkout(request: Request, placing: boolean) {
   if (!commerceReady()) return json({ error: "WooCommerce checkout is not connected yet." }, 503);
   const declaredLength = Number(request.headers.get("content-length") || 0);
   if (declaredLength > 16000) return json({ error: "Checkout details are too large." }, 413);
+  const unconfirmed = "We couldn’t confirm whether your order went through. Check My Account or contact us before ordering again.";
+  let submitted = false;
   try {
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Check your checkout details." }, 400);
@@ -86,6 +88,7 @@ async function checkout(request: Request, placing: boolean) {
       if (profile.status === 401) return json({ error: "Your account session expired. Sign in again before placing your order." }, 401);
       if (!profile.ok) return json({ error: "We could not verify your account. Your order has not been placed." }, 503);
     }
+    submitted = true;
     const response = await fetch(new URL("/wp-json/wc/store/v1/checkout", wooBaseUrl()), {
       method: "POST",
       headers: {
@@ -99,8 +102,9 @@ async function checkout(request: Request, placing: boolean) {
       redirect: "error",
       signal: AbortSignal.timeout(20000),
     });
+    if (response.status >= 500) return json({ error: unconfirmed }, 502);
     const result = await response.json();
-    if (!response.ok) return json({ error: clean(result.message, 300) || "WooCommerce could not place the order." }, response.status >= 500 ? 502 : response.status === 409 ? 409 : 400);
+    if (!response.ok) return json({ error: clean(result.message, 300) || "WooCommerce could not place the order." }, response.status === 409 ? 409 : 400);
     const orderId = Number(result.order_id);
     const orderKey = clean(result.order_key, 120);
     const orderNumber = clean(String(result.order_number || result.order_id), 80);
@@ -119,6 +123,6 @@ async function checkout(request: Request, placing: boolean) {
     }
     return json({ orderId, orderNumber, status: clean(result.status, 40), redirectUrl });
   } catch (error) {
-    return json({ error: error instanceof CommerceError ? error.message : placing ? "We could not confirm the order. Check your email or My Account before retrying." : "Delivery and totals could not be checked. Please try again." }, error instanceof CommerceError ? error.status : 502);
+    return json({ error: error instanceof CommerceError ? error.message : submitted ? unconfirmed : "Delivery and totals could not be checked. Please try again." }, error instanceof CommerceError ? error.status : 502);
   }
 }

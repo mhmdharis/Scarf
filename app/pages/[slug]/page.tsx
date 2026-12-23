@@ -106,6 +106,7 @@ export default async function ContentPage({ params }: PageProps<"/pages/[slug]">
             </>}
             {slug === "care-guide" && <PageAction href="/collections/all" label="Browse hijabs" />}
             {topic.path === guidePath && <>
+              <PageAction href="/blog" label="Hijab styling guides" />
               <PageAction href="/pages/care-guide" label="Scarf care guide" />
               <PageAction href="/pages/contact#contact-message" label="Ask about a shade or size" />
             </>}

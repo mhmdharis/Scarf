@@ -2,7 +2,7 @@
 /**
  * Plugin Name: HS Storefront Account
  * Description: Connects the Next.js account area to WooCommerce customers and orders.
- * Version: 1.0.3
+ * Version: 1.0.4
  * Requires PHP: 8.1
  * Requires Plugins: woocommerce
  */
@@ -211,6 +211,7 @@ function hssa_handle_account( WP_REST_Request $request ) {
     if ( 'health' === $action ) {
         return array( 'ready' => (bool) hssa_storefront_origin(), 'checkout_signup' => function_exists( 'as_enqueue_async_action' ) );
     }
+    $email = is_string( $data['email'] ?? null ) ? strtolower( trim( $data['email'] ) ) : '';
     if ( 'receipt' === $action ) {
         $id = filter_var( $data['id'] ?? null, FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1 ) ) );
         $order = $id ? wc_get_order( $id ) : false;
@@ -222,7 +223,6 @@ function hssa_handle_account( WP_REST_Request $request ) {
         }
         return StoreApi::container()->get( SchemaController::class )->get( OrderSchema::IDENTIFIER )->get_item_response( $order );
     }
-    $email = is_string( $data['email'] ?? null ) ? strtolower( trim( $data['email'] ) ) : '';
     $password = is_string( $data['password'] ?? null ) ? $data['password'] : '';
     $session = $request->get_header( 'X-HS-Customer-Session' );
 

@@ -37,7 +37,7 @@ export function OrderConfirmationDetails ({ order }: { order: OrderConfirmation 
           <p className='mt-5 text-(length:--site-text-label) font-medium uppercase tracking-[0.14em] text-brand-gold-ink'>Order received</p>
           <h1 className='mt-3 font-heading text-4xl font-light tracking-[-0.03em] sm:text-5xl'>Thank you for your order.</h1>
           <p className='mx-auto mt-4 max-w-xl text-sm leading-6 text-[#71695d]'>
-            We have received your order and sent the confirmation details to <span className='font-medium text-[#302a23]'>{order.email}</span>.
+            Save your order number <strong>#{order.number}</strong> and the total below. If your email is delayed, please <Link href='/pages/contact#contact-message' className='underline underline-offset-4'>contact us</Link> before placing another order.
           </p>
         </div>
 

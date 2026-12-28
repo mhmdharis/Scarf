@@ -2,7 +2,7 @@ export const lookbooks = [
   {
     slug: "the-botanical-edit", title: "How to style a printed hijab",
     image: "/images/scarf-hero-desktop.png", imageAlt: "A printed scarf styled in a stone courtyard",
-    description: "An easy way to wear a print, even if most of your wardrobe is plain.",
+    description: "Pair a printed hijab with a plain outfit by matching one colour in the pattern. Try two simple folds to show the full print or just a patterned edge.",
     sections: [
       { title: "Let one colour do the work", text: "Start with a colour you can pick out of the scarf. An olive leaf, a quiet cream or a touch of terracotta is enough. Repeat that colour in a plain shirt or trousers, then leave the rest of the outfit simple." },
       { title: "Change how much of the print you show", text: "A loose fold gives a large print room to show. If you want just a hint of it, fold the scarf so the patterned edge sits near your face and tuck the longer end into your outer layer." },

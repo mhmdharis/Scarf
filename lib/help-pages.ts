@@ -34,7 +34,7 @@ export const helpPages: Record<string, HelpPage> = {
   },
   returns: {
     title: "Returns & exchanges",
-    intro: exchangeWindow,
+    intro: `${exchangeWindow} Learn what to keep, which photos to send for damaged items and who pays for delivery.`,
     sections: [
       { title: "A different shade or style", text: "Keep the item unused, unwashed and in its original packaging with any tags attached. Exchanges depend on stock. For a change of preference, you cover the return and replacement delivery costs. We’ll confirm the charges before you send anything." },
       { title: "Wrong or damaged items", text: "Please keep the packaging and take clear photos of the item and the parcel label. Contact us as soon as possible so we can arrange a return or replacement. We cover delivery costs for confirmed errors or damage." },

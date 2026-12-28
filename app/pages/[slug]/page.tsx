@@ -16,7 +16,7 @@ import { guidePath } from "@/lib/catalog/buying-guides";
 
 const collectionSlug = "lookbooks";
 const collectionTitle = "Hijab styling ideas & lookbooks";
-const collectionIntro = "Three ways to style a scarf with pieces you may already own. Pick a look for the day you have in mind.";
+const collectionIntro = "Explore three ways to style a hijab with clothes you already own. Try a print with a plain kurta, soft neutrals for work or a touch of sheen for dinner.";
 
 export async function generateMetadata({ params }: PageProps<"/pages/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -77,6 +77,10 @@ export default async function ContentPage({ params }: PageProps<"/pages/[slug]">
                 <div className="p-5"><h2 className="font-heading text-2xl">{lookbook.title}</h2><p className="mt-2 leading-6 text-[#686057]">{lookbook.description}</p></div>
               </Link>
             ))}
+          </div>
+          <div className="mt-6 text-center">
+            <p className="text-[#686057]">Need help choosing a scarf for your outfit?</p>
+            <PageAction href="/style-finder" label="Try the Hijab Style Finder" />
           </div>
         </> : edit ? <article className="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12">
           <div className="relative order-2 aspect-[4/5] overflow-hidden rounded-xl bg-brand-gold-soft lg:order-1">

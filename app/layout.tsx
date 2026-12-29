@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Figtree, Outfit } from "next/font/google";
 import "./globals.css";
 import { headers } from "next/headers";
+import { StoreAnalytics } from "@/components/local/store-analytics";
+import { storefrontContainer } from "@/lib/store-analytics";
 import { isStorefrontHost, siteOrigin } from "@/lib/seo/storefront";
 import { cn } from "@/lib/utils";
 
@@ -24,13 +26,16 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const container = isStorefrontHost((await headers()).get("host"))
+    ? storefrontContainer(process.env.GTM_CONTAINER_ID)
+    : null;
   return (
-    <html
-      lang="en"
-      className={cn("h-full antialiased", figtree.variable, outfit.variable)}
-    >
-      <body className="flex min-h-full flex-col font-paragraph">{children}</body>
+    <html lang="en" className={cn("h-full antialiased", figtree.variable, outfit.variable)}>
+      <body className="flex min-h-full flex-col font-paragraph">
+        {children}
+        {container && <StoreAnalytics id={container} />}
+      </body>
     </html>
   );
 }

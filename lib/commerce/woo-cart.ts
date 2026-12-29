@@ -45,9 +45,15 @@ export async function storeCart(action = "", body?: object): Promise<WooCart> {
 }
 export function summarizeCart(cart: WooCart): CartSummary {
   const format = (amount: string) => money(amount, cart.totals.currency_code, cart.totals.currency_minor_unit);
+  const units = 10 ** cart.totals.currency_minor_unit;
   const estimate = cart.items.length ? estimatePakistanDelivery(cart.totals) : null;
   return {
     ready: true,
+    amounts: {
+      currency: cart.totals.currency_code,
+      shipping: Number(cart.totals.total_shipping || 0) / units,
+      tax: Number(cart.totals.total_tax || 0) / units,
+    },
     count: cart.items_count,
     coupons: (cart.coupons || []).map((coupon) => ({ code: plainText(coupon.code), discount: money(coupon.totals.total_discount, coupon.totals.currency_code, coupon.totals.currency_minor_unit) })),
     subtotal: format(cart.totals.total_items),
@@ -61,6 +67,14 @@ export function summarizeCart(cart: WooCart): CartSummary {
     needsPayment: Boolean(cart.needs_payment),
     needsShipping: Boolean(cart.needs_shipping),
     paymentMethods: Array.isArray(cart.payment_methods) ? cart.payment_methods.filter((method) => typeof method === "string") : [],
-    items: cart.items.map((item) => ({ key: item.key, id: item.id, name: plainText(item.name), quantity: item.quantity, image: item.images[0]?.src || null, options: item.variation.map((option) => `${plainText(option.attribute)}: ${plainText(option.value)}`).join(" · "), total: money(item.totals.line_total, item.totals.currency_code, item.totals.currency_minor_unit), minimum: item.quantity_limits.minimum, maximum: Math.min(99, item.quantity_limits.maximum), editable: item.quantity_limits.editable })),
+    items: cart.items.map((item) => ({
+      key: item.key, id: item.id, name: plainText(item.name), quantity: item.quantity,
+      image: item.images[0]?.src || null,
+      options: item.variation.map((option) => `${plainText(option.attribute)}: ${plainText(option.value)}`).join(" · "),
+      total: money(item.totals.line_total, item.totals.currency_code, item.totals.currency_minor_unit),
+      lineValue: Number(item.totals.line_total) / 10 ** item.totals.currency_minor_unit,
+      minimum: item.quantity_limits.minimum, maximum: Math.min(99, item.quantity_limits.maximum),
+      editable: item.quantity_limits.editable,
+    })),
   };
 }

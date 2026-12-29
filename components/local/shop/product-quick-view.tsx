@@ -5,11 +5,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { ShopDialog } from "@/components/local/shop/shop-dialog";
+import { useShopView } from "@/components/local/store-analytics";
+import { productView } from "@/lib/shop-events";
 import { SliderControls } from "@/components/local/slider-controls";
 import { primaryCollection, type CollectionProduct } from "@/lib/catalog/collections";
 
 export function ProductQuickView({ product, onClose }: { product: CollectionProduct; onClose: () => void }) {
   const [index, setIndex] = useState(0);
+  useShopView(productView(product.source.externalId, product.name, product.price));
   const image = product.images[index];
   const move = (direction: -1 | 1) => setIndex((current) => Math.max(0, Math.min(current + direction, product.images.length - 1)));
 

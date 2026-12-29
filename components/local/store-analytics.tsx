@@ -1,10 +1,11 @@
 "use client";
 
-import { useLayoutEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import Script from "next/script";
 import Link from "next/link";
-import { analyticsPage, createPageTracker } from "@/lib/store-analytics";
+import { analyticsContext, analyticsPage, createPageTracker } from "@/lib/store-analytics";
+import type { ShopEvent } from "@/lib/shop-events";
 
 const storageKey = "hs-analytics-choice-v1";
 const changed = "hs-analytics-changed";
@@ -51,19 +52,43 @@ function choose(value: Choice) {
 
 const trackPage = createPageTracker();
 
+export function sendShopEvent(action: ShopEvent | null, done?: () => void) {
+  return preference() === "allow" && trackPage.send(window, action, done);
+}
+
+export function useShopView(action: ShopEvent | null) {
+  const choice = useSyncExternalStore(subscribe, preference, () => "pending");
+  const sent = useRef("");
+  useEffect(() => {
+    if (!action || choice !== "allow") return;
+    // Do not repeat on quantity changes, coupon updates or delivery recalculations.
+    const key = action.event === "view_item" ? action.event + action.ecommerce.items[0].item_id : action.event;
+    if (sent.current !== key && sendShopEvent(action)) sent.current = key;
+  }, [choice, action]);
+}
+
+export async function sendBeforeRedirect(action: ShopEvent | null) {
+  if (!action) return;
+  await new Promise<void>((resolve) => {
+    const timer = window.setTimeout(resolve, 800);
+    const finish = () => { window.clearTimeout(timer); resolve(); };
+    if (!sendShopEvent(action, finish)) finish();
+  });
+}
+
 export function StoreAnalytics({ id }: { id: string }) {
   const path = usePathname();
   const choice = useSyncExternalStore(subscribe, preference, () => "pending");
   const [editing, setEditing] = useState(false);
   const page = choice === "pending" ? null : analyticsPage(window.location.origin, path);
-  const allowedPage = choice === "allow" ? page : null;
+  const allowedPage = choice === "allow" ? analyticsContext(window.location.origin, path) : null;
 
   // Queue consent and the first event before next/script's afterInteractive effect.
   useLayoutEffect(() => {
     trackPage(window, allowedPage);
   }, [allowedPage]);
 
-  if (!page) return null;
+  if (!page && !allowedPage) return null;
   const save = (value: Choice) => {
     choose(value);
     setEditing(false);
@@ -77,7 +102,7 @@ export function StoreAnalytics({ id }: { id: string }) {
           strategy="afterInteractive"
         />
       )}
-      {choice === "ask" || editing ? (
+      {!page ? null : choice === "ask" || editing ? (
         <section
           aria-label="Analytics preferences"
           className="fixed inset-x-3 bottom-3 z-50 mx-auto flex max-w-3xl flex-wrap items-center gap-3 rounded-xl border border-[#ddceb1] bg-white p-4 text-sm text-[#352d26] shadow-lg"
@@ -85,7 +110,7 @@ export function StoreAnalytics({ id }: { id: string }) {
           <div className="min-w-48 flex-1">
             <strong>Allow analytics cookies?</strong>
             <p>
-              Google Analytics helps us see which pages shoppers use. Shopping works either way.{" "}
+              Google Analytics helps us measure page visits, bag activity and purchases. Shopping works either way.{" "}
               <Link className="underline" href="/pages/privacy-policy">
                 Privacy policy
               </Link>

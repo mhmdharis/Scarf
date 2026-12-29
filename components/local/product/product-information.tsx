@@ -18,6 +18,8 @@ import type { CatalogVariant } from '@/lib/catalog/products'
 import { ProductColorLinks } from '@/components/local/product/product-color-links'
 import { productOptionHref, type ColorLink } from '@/lib/catalog/product-colors'
 import { cartRequest } from '@/lib/commerce/cart-client'
+import { sendShopEvent, useShopView } from '@/components/local/store-analytics'
+import { cartChange, productView } from '@/lib/shop-events'
 
 type Props = {
   collection: { title: string; slug: string; accessory: boolean }
@@ -32,6 +34,7 @@ type DetailSection = 'details' | 'care' | 'delivery'
 
 export function ProductInformation ({ product, variant, colors, ready, collection, care }: Props) {
   const router = useRouter()
+  useShopView(productView(variant.wooId, product.name, variant.price))
   const { accessory } = collection
   const hasColour = product.color !== 'Original' || colors.length > 1
   const [quantity, setQuantity] = useState(1)
@@ -60,12 +63,13 @@ export function ProductInformation ({ product, variant, colors, ready, collectio
       const selection = `${variant.id}:${quantity}`
       // Retrying a failed checkout handoff must not add the same quantity again.
       if (!buyNow || confirmedSelection.current !== selection) {
-        await cartRequest('POST', {
+        const updated = await cartRequest('POST', {
           slug: product.slug,
           variantId: variant.id,
           quantity
         })
         confirmedSelection.current = selection
+        sendShopEvent(cartChange(updated, { id: variant.wooId, added: quantity }))
       }
       setAdded(true)
       setNotice(quantity + ' × ' + (variant.label === 'Original' ? product.name : variant.label) + ' added to your bag.')

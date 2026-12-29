@@ -9,6 +9,8 @@ import { cartRequest } from "@/lib/commerce/cart-client";
 import type { CartSummary } from "@/lib/commerce/cart-types";
 import { CouponCode } from "@/components/local/cart/coupon-code";
 import { deliveryPolicy } from "@/lib/commerce/delivery";
+import { sendShopEvent, useShopView } from "@/components/local/store-analytics";
+import { cartChange, cartView } from "@/lib/shop-events";
 
 export function ShoppingBag() {
   const router = useRouter();
@@ -16,11 +18,17 @@ export function ShoppingBag() {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const busy = useRef(false);
+  useShopView(cartView("view_cart", cart));
   useEffect(() => { let active = true; cartRequest().then((data) => { if (active) setCart(data); }).catch((error) => { if (active) setError(error.message); }); return () => { active = false; }; }, []);
-  async function change(method: string, body?: object) {
+  async function change(method: string, body?: { key: string; quantity?: number }) {
     if (busy.current) return;
     busy.current = true; setPending(true); setError("");
-    try { setCart(await cartRequest(method, body)); } catch (error) { setError(error instanceof Error ? error.message : "Could not update your bag."); }
+    try {
+      const before = cart?.items.find(line => line.key === body?.key);
+      const updated = await cartRequest(method, body);
+      setCart(updated);
+      if (before && method !== "GET") sendShopEvent(cartChange(updated, { before }));
+    } catch (error) { setError(error instanceof Error ? error.message : "Could not update your bag."); }
     finally { busy.current = false; setPending(false); }
   }
   function proceed() { if (!busy.current) router.push("/checkout"); }

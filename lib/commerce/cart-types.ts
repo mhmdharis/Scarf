@@ -1,8 +1,9 @@
-export type CartLine = { key: string; id: number; name: string; quantity: number; image: string | null; options: string; total: string; minimum: number; maximum: number; editable: boolean };
+export type CartLine = { key: string; id: number; name: string; quantity: number; image: string | null; options: string; total: string; lineValue: number; minimum: number; maximum: number; editable: boolean };
 export type CartCoupon = { code: string; discount: string };
 export type CartSummary = {
   ready: boolean;
   items: CartLine[];
+  amounts?: { currency: string; shipping: number; tax: number };
   count: number;
   coupons: CartCoupon[];
   subtotal: string;

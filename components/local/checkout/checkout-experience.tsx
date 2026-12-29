@@ -21,6 +21,8 @@ import {
 } from '@/lib/commerce/cart-client'
 import type { CartSummary, CheckoutQuote } from '@/lib/commerce/cart-types'
 import { deliveryPolicy, pakistanRegions } from '@/lib/commerce/delivery'
+import { sendBeforeRedirect, useShopView } from '@/components/local/store-analytics'
+import { cartView, purchaseEvent } from '@/lib/shop-events'
 
 const fieldClass =
   'min-h-12 w-full rounded-md border border-[#ddd5c8] bg-white px-4 text-sm outline-none transition focus:border-brand-gold-ink focus:ring-2 focus:ring-brand-gold-soft'
@@ -48,6 +50,7 @@ const blank: Omit<CheckoutDetails, 'customerNote'> = {
 
 export function CheckoutExperience () {
   const [cart, setCart] = useState<CartSummary | null>(null)
+  useShopView(cartView('begin_checkout', cart))
   const [details, setDetails] = useState(blank)
   // A note doesn't affect shipping or pricing. Send it only when placing the order.
   const [customerNote, setCustomerNote] = useState('')
@@ -138,6 +141,7 @@ export function CheckoutExperience () {
         setQuote(result.updatedQuote)
         setError(result.message)
       } else {
+        await sendBeforeRedirect(purchaseEvent(quote.cart, result, details.paymentMethod))
         if (result.redirectUrl) window.location.assign(result.redirectUrl)
         else setComplete({ number: result.orderNumber, status: result.status })
         return // Keep the order locked until navigation completes.

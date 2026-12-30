@@ -9,7 +9,8 @@ import { SiteContainer } from "@/components/local/site-container";
 import { getCatalogProducts, navigationPaths } from "@/lib/catalog/get-collection-catalog";
 import { breadcrumbs, pageMetadata, productPath } from "@/lib/seo/storefront";
 import { StructuredData } from "@/components/local/structured-data";
-import { helpPages } from "@/lib/help-pages";
+import { helpPages, type HelpSection } from "@/lib/help-pages";
+import { HijabFittingGuide } from "@/components/local/hijab-fitting-guide";
 import { lookbooks } from "@/lib/lookbooks";
 import { collections } from "@/lib/catalog/collections";
 import { guidePath } from "@/lib/catalog/buying-guides";
@@ -37,12 +38,14 @@ function PageAction({ href, label }: { href: string; label: string }) {
   </Link>;
 }
 
-function ArticleSections({ sections, available }: { sections: { title: string; text: string; slug?: string }[]; available?: string[] }) {
+function ArticleSections({ sections, available }: { sections: HelpSection[]; available?: string[] }) {
   return <div className="divide-y divide-brand-gold-line [&_section]:py-6 [&_h2]:font-heading [&_h2]:text-xl [&_p]:mt-2 [&_p]:leading-7 [&_p]:text-[#686057]">
-    {sections.map(({ title, text, slug }) => {
+    {sections.map(({ title, text, slug, fittingGuide }) => {
       const collection = slug && collections.find(item => item.slug === slug);
       const href = "/collections/" + slug;
-      return <section key={title}><h2>{title}</h2><p>{text}</p>
+      return <section key={title} id={fittingGuide ? "measure" : undefined} className={fittingGuide ? "scroll-mt-[var(--site-header-height)]" : undefined}>
+        <h2>{title}</h2><p>{text}</p>
+        {fittingGuide && <HijabFittingGuide />}
         {collection && available?.includes(href) && <PageAction label={collection.title} href={href} />}
       </section>;
     })}
@@ -100,6 +103,7 @@ export default async function ContentPage({ params }: PageProps<"/pages/[slug]">
           <header className="mb-4 border-b border-brand-gold-line pb-7">
             <h1 className="font-heading text-4xl tracking-tight sm:text-5xl">{help.title}</h1>
             <p className="mt-4 text-lg leading-7 text-[#686057]">{help.intro}</p>
+            {topic.path === guidePath && <PageAction href="#measure" label="See measurements & printable worksheet" />}
           </header>
           <ArticleSections sections={help.sections} available={help.sections.some(section => section.slug) ? await navigationPaths() : undefined} />
           <div className="flex flex-wrap gap-x-6">

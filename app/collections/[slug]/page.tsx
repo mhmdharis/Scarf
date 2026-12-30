@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { cache } from "react";
 import { StructuredData } from "@/components/local/structured-data";
@@ -50,9 +49,7 @@ export default async function CollectionPage({ params }: PageProps<"/collections
       <SiteHeader />
       <main className="[&_button]:cursor-pointer [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-4 [&_a]:focus-visible:outline-brand-gold-ink [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-offset-4 [&_button]:focus-visible:outline-brand-gold-ink">
         <CollectionHero collection={catalog.collection} links={catalog.links} hasGuide={hasGuide} />
-        <Suspense fallback={<div role="status" className="min-h-96 p-12 text-center">Loading your collection…</div>}>
-          <CollectionShop key={catalog.collection.slug} products={catalog.products} collection={catalog.collection} />
-        </Suspense>
+        <CollectionShop key={catalog.collection.slug} products={catalog.products} collection={catalog.collection} />
         {hasGuide && <BuyingGuide slug={catalog.collection.slug} links={catalog.links} />}
         <CollectionHelp />
       </main>

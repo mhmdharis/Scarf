@@ -7,9 +7,11 @@ import {
   ArrowRight,
   CircleCheck,
   ChevronDown,
+  Layers,
   LockKeyhole,
   Minus,
   Plus,
+  Ruler,
   ShoppingBag
 } from 'lucide-react'
 import type { CollectionProduct } from '@/lib/catalog/collections'
@@ -30,7 +32,44 @@ type Props = {
   ready: boolean
 }
 
-type DetailSection = 'details' | 'care' | 'delivery'
+type DetailSection = 'care' | 'delivery'
+
+function ProductSpecs ({ product, variant, collection, colors }: Pick<Props, 'product' | 'variant' | 'collection' | 'colors'>) {
+  const { accessory } = collection
+  const shade = variant.color !== 'Original' ? variant.color : null
+  const swatch = variant.swatch ?? colors.find(item => item.id === product.id)?.hex
+  const option = variant.label !== 'Original' && variant.label !== shade ? variant.label : null
+  const reference = variant.sku || product.sku || 'HS-' + product.source.externalId
+  const note = product.accordions?.details ?? (accessory
+    ? 'For questions about the contents of this pack, contact us before ordering.'
+    : 'Colour can vary with lighting and screen settings. For a close match, compare the shades on the same screen in daylight.')
+
+  return (
+    <section aria-label={accessory ? 'Item details' : 'Fabric and shade'} className='@container my-5'>
+      <dl className='grid gap-y-3 rounded-lg border border-[#e7e0d4] bg-[#f8f5ef] px-4 py-4 text-sm leading-5 @min-[26rem]:grid-flow-col @min-[26rem]:auto-cols-fr @min-[26rem]:gap-x-4 @min-[26rem]:px-5 [&>div]:flex [&>div]:min-w-0 [&>div]:items-center [&>div]:justify-between [&>div]:gap-3 @min-[26rem]:[&>div]:flex-col @min-[26rem]:[&>div]:items-start @min-[26rem]:[&>div]:justify-start @min-[26rem]:[&>div]:gap-1.5 [&_dt]:flex [&_dt]:items-center [&_dt]:gap-2 [&_dt]:text-[0.8125rem] [&_dt]:text-[#71695d] [&_dd]:text-right [&_dd]:font-heading [&_dd]:text-[0.9375rem] [&_dd]:font-medium [&_dd]:wrap-anywhere @min-[26rem]:[&_dd]:text-left'>
+        <div>
+          <dt><Layers aria-hidden='true' className='size-4 text-brand-gold-ink' strokeWidth={1.5} />{accessory ? 'Collection' : 'Fabric'}</dt>
+          <dd>{accessory || product.fabric === 'Other' ? collection.title : product.fabric}</dd>
+        </div>
+        {shade && <div>
+          <dt>{swatch && <span aria-hidden='true' className='size-4 rounded-full border border-black/10' style={{ backgroundColor: swatch }} />}Shade</dt>
+          <dd>{shade}</dd>
+        </div>}
+        {product.size && <div>
+          <dt><Ruler aria-hidden='true' className='size-4 text-brand-gold-ink' strokeWidth={1.5} />Size</dt>
+          <dd>{product.size}</dd>
+        </div>}
+        {option && <div><dt>Option</dt><dd>{option}</dd></div>}
+      </dl>
+      <p className='mt-2.5 flex flex-wrap items-baseline gap-x-2 text-xs leading-5 text-[#71695d]'>
+        Product reference <span className='select-all font-medium tracking-wide text-[#51483c] wrap-anywhere'>{reference}</span>
+      </p>
+      <p className='mt-1 whitespace-pre-line text-xs leading-5 text-[#71695d] wrap-anywhere'>
+        {accessory && <span className='font-medium text-[#302a23]'>What’s included? </span>}{note}
+      </p>
+    </section>
+  )
+}
 
 export function ProductInformation ({ product, variant, colors, ready, collection, care }: Props) {
   const router = useRouter()
@@ -43,7 +82,7 @@ export function ProductInformation ({ product, variant, colors, ready, collectio
   const confirmedSelection = useRef<string | null>(null)
   const [notice, setNotice] = useState('')
   const [added, setAdded] = useState(false)
-  const [openDetail, setOpenDetail] = useState<DetailSection | null>('details')
+  const [openDetail, setOpenDetail] = useState<DetailSection | null>(null)
   const soldOut = variant.stockStatus === 'sold-out'
   const canBuy =
     ready && product.commerce?.synced && variant.purchasable && !soldOut
@@ -152,8 +191,9 @@ export function ProductInformation ({ product, variant, colors, ready, collectio
           </div>
         </nav>
       ) : null}
+      <ProductSpecs product={product} variant={variant} collection={collection} colors={colors} />
       <div className='flex items-center justify-between gap-3'>
-        <span className='text-xs text-[#71695d]'>Quantity</span>
+        <span className='font-heading text-sm font-medium'>Quantity</span>
         <div className='flex h-11 items-center rounded border border-[#ded6c8] [&_button]:flex [&_button]:size-11 [&_button]:items-center [&_button]:justify-center'>
           <button
             type='button'
@@ -234,28 +274,7 @@ export function ProductInformation ({ product, variant, colors, ready, collectio
           </Link>
         </p>
       </div>
-      <div data-product-accordion className='mt-6 divide-y divide-[#e6e0d6] border-y border-[#e6e0d6] [overflow-anchor:none] md:min-h-[21rem] [&_summary]:flex [&_summary]:min-h-14 [&_summary]:cursor-pointer [&_summary]:list-none [&_summary]:items-center [&_summary]:justify-between [&_summary]:gap-3 [&_summary]:font-heading [&_summary]:text-sm [&_summary::-webkit-details-marker]:hidden [&_summary_svg]:size-4 [&_details[open]_summary_svg]:rotate-180 [&_details>div]:pb-5 [&_details>div]:text-sm [&_details>div]:leading-6 [&_details>div]:text-[#71695d]'>
-        <details open={openDetail === 'details'}>
-          <summary onClick={event => { event.preventDefault(); toggleDetail('details') }}>
-            {accessory ? 'What’s included?' : 'What are the fabric and shade details?'}
-            <ChevronDown />
-          </summary>
-          <div>
-            <dl className='grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 [&_dd]:text-right'>
-              <dt>{accessory ? 'Collection' : 'Fabric'}</dt>
-              <dd>{accessory || product.fabric === 'Other' ? collection.title : product.fabric}</dd>
-              {variant.label !== 'Original' && <><dt>Shade / option</dt><dd>{variant.label}</dd></>}
-              {product.size && <><dt>Size</dt><dd>{product.size}</dd></>}
-              <dt>Product reference</dt>
-              <dd>{variant.sku || product.sku || 'HS-' + product.source.externalId}</dd>
-            </dl>
-            <p className='mt-4 whitespace-pre-line wrap-anywhere text-xs leading-5'>
-              {product.accordions?.details ?? (accessory
-                ? 'For questions about the contents of this pack, contact us before ordering.'
-                : 'Colour can vary with lighting and screen settings. For a close match, compare the shades on the same screen in daylight.')}
-            </p>
-          </div>
-        </details>
+      <div data-product-accordion className='mt-6 divide-y divide-[#e6e0d6] border-y border-[#e6e0d6] [overflow-anchor:none] [&_summary]:flex [&_summary]:min-h-14 [&_summary]:cursor-pointer [&_summary]:list-none [&_summary]:items-center [&_summary]:justify-between [&_summary]:gap-3 [&_summary]:font-heading [&_summary]:text-sm [&_summary::-webkit-details-marker]:hidden [&_summary_svg]:size-4 [&_details[open]_summary_svg]:rotate-180 [&_details>div]:pb-5 [&_details>div]:text-sm [&_details>div]:leading-6 [&_details>div]:text-[#71695d]'>
         {(!accessory || product.accordions?.care) && <details open={openDetail === 'care'}>
           <summary onClick={event => { event.preventDefault(); toggleDetail('care') }}>
             {accessory ? 'How do I care for this item?' : 'How do I care for this hijab?'}

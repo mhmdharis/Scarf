@@ -25,7 +25,7 @@ const guides: Record<string, Guide> = {
       { question: "Which fabric should I try first?", answer: "Try Turkish Lawn for an airy scarf with fringe, chiffon for soft flowing folds, or Crinkle Silk for a more pronounced texture." },
       { question: "Will the colour match my dress?", answer: "Check the shade comparison on the product page. For a close match, tell us the two shades you are considering and ask to see them together in daylight." },
       { question: "Does every scarf include a cap or pins?", answer: "A single hijab is sold on its own. The Black Elegance set includes a matching undercap and a magnetic pin." },
-      { question: "Where can I check the size?", answer: "Open the fabric and shade details on the product page. Where a size is missing, send us the product reference so we can check that piece." },
+      { question: "Where can I check the size?", answer: "Look just above Quantity on the product page for the fabric, shade and size. If the size is missing, send us the product reference so we can check that piece." },
     ],
     related: ["chiffon", "turkish-lawn", "crinkle-silk", "accessories"],
   },

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import {
   ArrowRight,
+  Barcode,
   CircleCheck,
   ChevronDown,
   Layers,
@@ -46,7 +47,12 @@ function ProductSpecs ({ product, variant, collection, colors }: Pick<Props, 'pr
 
   return (
     <section aria-label={accessory ? 'Item details' : 'Fabric and shade'} className='@container my-5'>
-      <dl className='grid gap-y-3 rounded-lg border border-[#e7e0d4] bg-[#f8f5ef] px-4 py-4 text-sm leading-5 @min-[26rem]:grid-flow-col @min-[26rem]:auto-cols-fr @min-[26rem]:gap-x-4 @min-[26rem]:px-5 [&>div]:flex [&>div]:min-w-0 [&>div]:items-center [&>div]:justify-between [&>div]:gap-3 @min-[26rem]:[&>div]:flex-col @min-[26rem]:[&>div]:items-start @min-[26rem]:[&>div]:justify-start @min-[26rem]:[&>div]:gap-1.5 [&_dt]:flex [&_dt]:items-center [&_dt]:gap-2 [&_dt]:text-[0.8125rem] [&_dt]:text-[#71695d] [&_dd]:text-right [&_dd]:font-heading [&_dd]:text-[0.9375rem] [&_dd]:font-medium [&_dd]:wrap-anywhere @min-[26rem]:[&_dd]:text-left'>
+      <dl className='grid gap-y-3 rounded-t-lg border border-[#e7e0d4] bg-[#f8f5ef] px-4 py-4 text-sm leading-5
+        @min-[26rem]:flex @min-[26rem]:justify-between @min-[26rem]:gap-x-4 @min-[26rem]:px-5
+        [&>div]:flex [&>div]:min-w-0 [&>div]:items-center [&>div]:justify-between [&>div]:gap-3
+        @min-[26rem]:[&>div]:flex-col @min-[26rem]:[&>div]:items-start @min-[26rem]:[&>div]:justify-start @min-[26rem]:[&>div]:gap-1.5
+        [&_dt]:flex [&_dt]:items-center [&_dt]:gap-2 [&_dt]:text-[0.8125rem] [&_dt]:text-[#71695d]
+        [&_dd]:text-right [&_dd]:font-heading [&_dd]:text-[0.9375rem] [&_dd]:font-medium [&_dd]:wrap-anywhere @min-[26rem]:[&_dd]:text-left'>
         <div>
           <dt><Layers aria-hidden='true' className='size-4 text-brand-gold-ink' strokeWidth={1.5} />{accessory ? 'Collection' : 'Fabric'}</dt>
           <dd>{accessory || product.fabric === 'Other' ? collection.title : product.fabric}</dd>
@@ -61,10 +67,14 @@ function ProductSpecs ({ product, variant, collection, colors }: Pick<Props, 'pr
         </div>}
         {option && <div><dt>Option</dt><dd>{option}</dd></div>}
       </dl>
-      <p className='mt-2.5 flex flex-wrap items-baseline gap-x-2 text-xs leading-5 text-[#71695d]'>
-        Product reference <span className='select-all font-medium tracking-wide text-[#51483c] wrap-anywhere'>{reference}</span>
+      <p className='flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-b-lg border border-t-0 border-[#e7e0d4] bg-brand-gold-soft px-4 py-2.5 text-xs leading-5 text-brand-gold-ink @min-[26rem]:px-5'>
+        <span className='inline-flex items-center gap-2 font-medium'>
+          <Barcode aria-hidden='true' className='size-4' strokeWidth={1.5} />
+          Product reference
+        </span>
+        <span className='select-all font-heading text-[0.8125rem] font-semibold tracking-wide text-[#614b21] wrap-anywhere'>{reference}</span>
       </p>
-      <p className='mt-1 whitespace-pre-line text-xs leading-5 text-[#71695d] wrap-anywhere'>
+      <p className='mt-2.5 whitespace-pre-line text-xs leading-5 text-[#71695d] wrap-anywhere'>
         {accessory && <span className='font-medium text-[#302a23]'>What’s included? </span>}{note}
       </p>
     </section>

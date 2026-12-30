@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { breadcrumbs, isStorefrontHost, pageMetadata, productSchema, productSearchCopy, serializeSchema, siteUrl } from "../lib/seo/storefront.ts";
 import { productGuide } from "../lib/catalog/product-details.ts";
-import { deliveryRupees, deliveryTime } from "../lib/commerce/delivery.ts";
+import { deliveryTime, exchangeWindow, pakistanDelivery } from "../lib/commerce/delivery.ts";
 import { catalogCollections, collectionAlias, filterCollectionProducts, parseShopFilters, primaryCollection } from "../lib/catalog/collections.ts";
 import { colorLink } from "../lib/catalog/product-colors.ts";
 import { normalizeProduct, refreshClassification } from "../lib/commerce/normalize-product.ts";
@@ -48,7 +48,7 @@ test("WooCommerce facts survive sync and support a real comparison without chang
     assert.equal(fallback.paragraphs.length, 2);
   }
   const option = item.variants[0];
-  const delivery = { fee: deliveryRupees, estimate: deliveryTime };
+  const delivery = pakistanDelivery;
   const meta = productSearchCopy(item, option, delivery);
   assert.equal(meta.title, "Camel Turkish Lawn Hijab in Pakistan");
   assert.match(meta.description, /Rs\. 650/);
@@ -63,6 +63,39 @@ test("WooCommerce facts survive sync and support a real comparison without chang
   assert.equal(data.offers.price, 650);
 });
 
+test("Pakistan offers match the public shipping and exchange terms", () => {
+  const item = make("hijab-pins");
+  const schema = (changes) => productSchema({ ...item, ...changes }, item.variants[0], "Pins", "Accessories", pakistanDelivery);
+  const { offers, isVariantOf } = schema({});
+  assert.equal(isVariantOf, undefined);
+  const { handlingTime, transitTime } = offers.shippingDetails.deliveryTime;
+  assert.deepEqual(handlingTime, { "@type": "QuantitativeValue", minValue: 1, maxValue: 2, unitCode: "DAY" });
+  assert.deepEqual(transitTime, { "@type": "QuantitativeValue", minValue: 2, maxValue: 5, unitCode: "DAY" });
+  assert.match(deliveryTime, /3–7 working days.*1–2 working days.*2–5 working days/);
+  const policy = offers.hasMerchantReturnPolicy;
+  assert.equal(policy["@type"], "MerchantReturnPolicy");
+  assert.equal(policy.applicableCountry, "PK");
+  assert.equal(policy.returnPolicyCategory, "https://schema.org/MerchantReturnFiniteReturnWindow");
+  assert.equal(policy.merchantReturnDays, 7);
+  assert.match(exchangeWindow, /7 days of delivery/);
+  assert.equal(policy.merchantReturnLink, "https://hsbysaman.com/pages/returns");
+  assert.equal(policy.refundType, "https://schema.org/ExchangeRefund");
+  assert.equal(policy.returnMethod, "https://schema.org/ReturnByMail");
+  assert.equal(policy.returnFees, "https://schema.org/ReturnFeesCustomerResponsibility");
+  assert.equal(policy.itemDefectReturnFees, "https://schema.org/FreeReturn");
+  assert.equal(schema({ currency: "USD" }).offers.hasMerchantReturnPolicy, undefined);
+  assert.equal(schema({ currency: "USD" }).offers.shippingDetails, undefined);
+  assert.equal(schema({ commerce: { synced: false } }).offers, undefined);
+});
+
+test("colour siblings share the group description without inheriting each other's shade", () => {
+  const scarf = make("chiffon");
+  const group = shade => productSchema({ ...scarf, name: "Chiffon Hijab – " + shade, size: "72 × 34 inches",
+    colorGroup: "hs-chiffon" }, scarf.variants[0], shade, "Chiffon").isVariantOf;
+  assert.deepEqual(group("Blue"), group("Pink"));
+  assert.match(group("Blue").description, /Chiffon Hijab.*72 × 34 inches/);
+});
+
 test("products without measurements or reviews do not acquire invented product claims", () => {
   const item = { ...make("gift-sets"), name: "Black Elegance Hijab Set – 3 Pieces", description: "A gift set.", shortDescription: "" };
   const option = item.variants[0];
@@ -70,6 +103,25 @@ test("products without measurements or reviews do not acquire invented product c
   assert.equal(productSearchCopy(item, option, { fee: 250, estimate: "" }).title, item.name);
   const data = productSchema(item, option, item.description, "Gift sets");
   for (const key of ["size", "material", "aggregateRating", "review"]) assert.equal(data[key], undefined);
+});
+
+test("only public, attributed reviews can become Review markup with the same overall rating as the page", () => {
+  const item = make("chiffon");
+  const render = feedback => JSON.parse(serializeSchema(productSchema(item, item.variants[0], "Details", "Hijabs", pakistanDelivery, feedback)));
+  const unnamed = { id: 1, text: "Public text", rating: 4, verified: true };
+  const empty = render({ count: 0, average: 0, recent: [] });
+  assert.ok(!("aggregateRating" in empty) && !("review" in empty));
+  const hidden = render({ count: 1, average: 4, recent: [unnamed] });
+  assert.equal(hidden.aggregateRating.ratingCount, 1);
+  assert.equal(hidden.review, undefined);
+  const named = { ...unnamed, id: 2, firstName: "Sana", rating: 5, text: "Approved text" };
+  const result = render({ count: 2, average: 4.5, recent: [named, unnamed] });
+  assert.equal(result.aggregateRating.ratingValue, 4.5);
+  assert.equal(result.aggregateRating.ratingCount, 2);
+  assert.equal(result.review.length, 1);
+  assert.equal(result.review[0].reviewRating.ratingValue, 5);
+  assert.equal(result.review[0].author.name, "Sana");
+  assert.equal(result.review[0].reviewBody, named.text);
 });
 
 test("schema follows the selected offer and a missing SKU is never invented", () => {

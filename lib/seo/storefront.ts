@@ -1,3 +1,4 @@
+import type { ProductFeedback } from "../commerce/reviews";
 import type { Metadata } from "next";
 import type { CatalogProduct, CatalogVariant } from "../catalog/products";
 import type { CollectionProduct } from "../catalog/collections";
@@ -60,10 +61,14 @@ export function productPath(product: Pick<CatalogProduct, "slug">) {
   return "/products/" + encodeURIComponent(product.slug);
 }
 
-type LocalDelivery = { fee: number; estimate: string };
+type LocalDelivery = typeof import("../commerce/delivery").pakistanDelivery;
+
+function shippingDays({ min, max }: LocalDelivery["handling"]) {
+  return { "@type": "QuantitativeValue", minValue: min, maxValue: max, unitCode: "DAY" };
+}
 
 // Keep the WooCommerce title intact unless it follows our fabric – shade convention.
-export function productSearchCopy(product: CatalogProduct, option: CatalogVariant, delivery: LocalDelivery) {
+export function productSearchCopy(product: CatalogProduct, option: CatalogVariant, delivery: Pick<LocalDelivery, "fee">) {
   const [style, shade] = product.name.split(" – ");
   const shadeFirst = product.colorGroup && shade && shade === option.color && style.endsWith("Hijab")
     ? shade + " " + style.replace(/^Premium Crinkle Silk Hijab$/, "Crinkle Silk Hijab")
@@ -82,7 +87,7 @@ export function productSearchCopy(product: CatalogProduct, option: CatalogVarian
 
 export function productSchema(
   product: CollectionProduct, option: CatalogVariant, description: string, category: string,
-  delivery?: LocalDelivery,
+  delivery?: LocalDelivery, feedback?: ProductFeedback | null,
 ) {
   const url = siteUrl(productPath(product));
   const optionUrl = product.commerce?.type === "variable" && option.wooId !== null
@@ -90,6 +95,11 @@ export function productSchema(
   const available = option.purchasable && option.stockStatus === "in-stock";
   const availability = !available ? "OutOfStock" : option.backorder ? "BackOrder" : "InStock";
   const images = option.images.filter(image => !image.src.endsWith("product-placeholder.svg"));
+  const groupName = product.name.split(" – ")[0] || category;
+  const pakistan = product.currency === "PKR" ? delivery : undefined;
+  const rated = feedback && Number.isSafeInteger(feedback.count) && feedback.count > 0 &&
+    feedback.average >= 1 && feedback.average <= 5 ? feedback : null;
+  const reviews = rated?.recent.filter(r => r.firstName && r.text && Number.isInteger(r.rating) && r.rating >= 1 && r.rating <= 5);
   return {
     "@context": "https://schema.org", "@type": "Product", "@id": url + "#product",
     url, name: product.name, description, category, brand: { "@type": "Brand", name: brand },
@@ -98,20 +108,42 @@ export function productSchema(
     color: option.color !== "Original" ? option.color : undefined,
     material: product.fabric === "Other" ? undefined : product.fabric,
     size: product.size,
+    aggregateRating: rated ? {
+      "@type": "AggregateRating", ratingValue: rated.average, ratingCount: rated.count, bestRating: 5, worstRating: 1,
+    } : undefined,
+    review: reviews?.length ? reviews.map(r => ({
+      "@type": "Review", author: { "@type": "Person", name: r.firstName }, reviewBody: r.text,
+      reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5, worstRating: 1 },
+    })) : undefined,
     // Only explicit WooCommerce sibling groups represent colour variants.
     isVariantOf: product.colorGroup ? {
       "@type": "ProductGroup", productGroupID: product.colorGroup,
-      name: product.name.split(" – ")[0] || category, variesBy: "https://schema.org/color",
+      name: groupName, variesBy: "https://schema.org/color",
+      description: `The ${groupName} by ${brand} is available in a range of colours.` +
+        (product.size ? ` Each measures ${product.size}.` : ""),
     } : undefined,
     offers: product.commerce?.synced && (option.price > 0 || available) ? {
       "@type": "Offer", url: optionUrl, price: option.price, priceCurrency: product.currency,
       availability: "https://schema.org/" + availability,
-      shippingDetails: delivery && product.currency === "PKR" ? {
+      hasMerchantReturnPolicy: pakistan ? {
+        "@type": "MerchantReturnPolicy", applicableCountry: "PK",
+        returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+        merchantReturnDays: pakistan.exchangeDays,
+        returnMethod: "https://schema.org/ReturnByMail",
+        refundType: "https://schema.org/ExchangeRefund",
+        returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
+        itemDefectReturnFees: "https://schema.org/FreeReturn",
+        merchantReturnLink: siteUrl("/pages/returns"),
+      } : undefined,
+      shippingDetails: pakistan ? {
         "@type": "OfferShippingDetails",
-        shippingRate: { "@type": "MonetaryAmount", value: delivery.fee, currency: product.currency },
+        shippingRate: { "@type": "MonetaryAmount", value: pakistan.fee, currency: product.currency },
         shippingDestination: { "@type": "DefinedRegion", addressCountry: "PK" },
-        // The store quotes a total window, with no separate handling and transit estimates.
-        deliveryTime: { "@type": "ShippingDeliveryTime", description: delivery.estimate },
+        deliveryTime: {
+          "@type": "ShippingDeliveryTime", description: pakistan.estimate,
+          handlingTime: shippingDays(pakistan.handling),
+          transitTime: shippingDays(pakistan.transit),
+        },
         shippingSettingsLink: siteUrl("/pages/shipping"),
       } : undefined,
       seller: { "@type": "Organization", name: brand, url: siteOrigin },

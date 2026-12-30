@@ -2,8 +2,12 @@
 export const deliveryRupees = 250;
 export const deliveryLabel = `Rs. ${deliveryRupees}`;
 export const deliveryPolicy = `Delivery across Pakistan costs ${deliveryLabel} per order, regardless of the number of items.`;
-export const deliveryTime = "Allow 3–7 working days after order confirmation. Remote areas, holidays and courier delays may take longer.";
-export const exchangeWindow = "Contact us within 7 days of delivery to request an exchange.";
+const handling = { min: 1, max: 2 };
+const transit = { min: 2, max: 5 };
+const exchangeDays = 7;
+export const deliveryTime = `Allow ${handling.min + transit.min}–${handling.max + transit.max} working days after order confirmation. We pack and dispatch your order in ${handling.min}–${handling.max} working days. Courier delivery takes another ${transit.min}–${transit.max} working days. Remote areas, holidays and courier delays may take longer.`;
+export const exchangeWindow = `Contact us within ${exchangeDays} days of delivery to request an exchange.`;
+export const pakistanDelivery = { fee: deliveryRupees, estimate: deliveryTime, handling, transit, exchangeDays };
 
 // These codes are the region identifiers accepted by the WooCommerce Store API.
 export const pakistanRegions = [

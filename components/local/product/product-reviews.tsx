@@ -2,8 +2,8 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { CheckCircle, Star } from "lucide-react";
+import type { ProductFeedback, VisibleReview } from "@/lib/commerce/reviews";
 
-type Review = { id: number; text: string; rating: number; verified: boolean };
 const scores = [1, 2, 3, 4, 5];
 
 function ReviewForm({ id, name, onSubmitted }: { id: number; name: string; onSubmitted: () => void }) {
@@ -31,6 +31,7 @@ function ReviewForm({ id, name, onSubmitted }: { id: number; name: string; onSub
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           product: id, rating, author: form.get("author"), email: form.get("email"),
+          showFirstName: form.get("showFirstName") === "on",
           comment: form.get("comment"), website: form.get("website"),
         }),
       });
@@ -80,7 +81,7 @@ function ReviewForm({ id, name, onSubmitted }: { id: number; name: string; onSub
         placeholder="What did you like? What would you change?" className={field + " resize-y font-normal"} />
     </label>
     <div className="grid gap-4 sm:grid-cols-2">
-      <label className="min-w-0 font-medium">Name
+      <label className="min-w-0 font-medium">First name
         <input name="author" required maxLength={80} autoComplete="name" disabled={sending} className={field + " font-normal"} />
       </label>
       <label className="min-w-0 font-medium">Email
@@ -89,7 +90,11 @@ function ReviewForm({ id, name, onSubmitted }: { id: number; name: string; onSub
       </label>
     </div>
     <div hidden aria-hidden="true"><input name="website" tabIndex={-1} autoComplete="off" /></div>
-    <p id="review-privacy" className="text-xs leading-5 text-[#625549]">Your email stays private. Please leave personal details out of your review.</p>
+    <label className="flex items-start gap-3 leading-5">
+      <input type="checkbox" name="showFirstName" disabled={sending} className="mt-0.5 size-4 shrink-0 accent-brand-gold-ink" />
+      <span>Show my first name publicly with this review, including in search results (optional).</span>
+    </label>
+    <p id="review-privacy" className="text-xs leading-5 text-[#625549]">Approved ratings and reviews are public. Your email stays private. Please leave personal details out of your review.</p>
     {error && <p role="alert" className="text-[#8a3527]">{error}</p>}
     <button type="submit" disabled={sending}
       className="min-h-12 rounded-md bg-brand-gold-ink px-7 font-medium text-white hover:bg-[#5f4c23] disabled:opacity-65 sm:justify-self-start">
@@ -98,8 +103,8 @@ function ReviewForm({ id, name, onSubmitted }: { id: number; name: string; onSub
   </form>;
 }
 
-export function ProductReviews({ id, name }: { id: number; name: string }) {
-  const [reviews, setReviews] = useState<Review[] | null>(null);
+export function ProductReviews({ id, name, feedback }: { id: number; name: string; feedback: ProductFeedback | null }) {
+  const [reviews, setReviews] = useState<VisibleReview[] | null>(feedback?.recent ?? null);
   const [state, setState] = useState<"idle" | "loading" | "failed">("idle");
   const requestId = useRef(0);
 
@@ -122,15 +127,18 @@ export function ProductReviews({ id, name }: { id: number; name: string }) {
   return <section id="reviews" aria-labelledby="reviews-heading" className="mb-12 grid scroll-mt-36 items-start gap-7 border-t border-brand-gold-line pt-8 lg:grid-cols-[2fr_3fr] lg:gap-16">
     <div className="min-w-0">
       <h2 id="reviews-heading" className="font-heading text-2xl font-light md:text-3xl">Customer reviews</h2>
+      {feedback && feedback.count > 0 && <p className="mt-2 text-base font-medium">
+        {feedback.average} out of 5 · {feedback.count} {feedback.count === 1 ? "rating" : "ratings"}
+      </p>}
       <div className="mt-3 space-y-5 text-[0.95rem] leading-7 text-[#625549]" aria-live="polite">
         {state === "failed" && <p>Couldn’t load reviews. Please try again.</p>}
         {reviews === null ? (
           <button type="button" onClick={loadReviews} disabled={state === "loading"} className="min-h-11 text-sm text-brand-gold-ink underline underline-offset-4">
             {state === "loading" ? "Loading reviews…" : state === "failed" ? "Try again" : "Read recent reviews"}
           </button>
-        ) : reviews.length === 0 ? <p>No reviews yet for this product.</p>
+        ) : reviews.length === 0 ? <p>No written reviews yet for this product.</p>
           : reviews.map(item => <figure key={item.id}>
-            <figcaption className="font-medium">{item.rating} out of 5{item.verified && " · Verified purchase"}</figcaption>
+            <figcaption className="font-medium">{item.firstName && <>{item.firstName} · </>}{item.rating} out of 5{item.verified && " · Verified purchase"}</figcaption>
             <blockquote className="wrap-anywhere">{item.text}</blockquote>
           </figure>)}
       </div>

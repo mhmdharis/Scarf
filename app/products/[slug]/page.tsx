@@ -12,7 +12,8 @@ import { ProductDetails } from "@/components/local/product/product-details";
 import { ProductGuide } from "@/components/local/product/product-guide";
 import { ProductReviews } from "@/components/local/product/product-reviews";
 import { commerceReady } from "@/lib/commerce/config";
-import { deliveryRupees, deliveryTime } from "@/lib/commerce/delivery";
+import { productFeedback } from "@/lib/commerce/public-reviews";
+import { pakistanDelivery as shipping } from "@/lib/commerce/delivery";
 import { swatchFor } from "@/lib/commerce/normalize-product";
 import { colorLink, colorProductsFor, selectedProductOption } from "@/lib/catalog/product-colors";
 import { primaryCollection } from "@/lib/catalog/collections";
@@ -22,7 +23,6 @@ import { RelatedScarves } from "@/components/local/product/related-scarves";
 
 export const dynamic = "force-dynamic";
 type Props = PageProps<"/products/[slug]">;
-const shipping = { fee: deliveryRupees, estimate: deliveryTime };
 
 async function productData({ params, searchParams }: Props) {
   const { slug } = await params;
@@ -43,6 +43,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function ProductPage(props: Props) {
   const { product, variant, catalog } = await productData(props);
+  const feedback = await productFeedback(product.source.externalId);
   const category = primaryCollection(product);
   const colors = colorProductsFor(product, catalog).map(item => colorLink(item, swatchFor(item.color)));
   const parent = { name: category.title, path: "/collections/" + category.slug };
@@ -50,7 +51,7 @@ export default async function ProductPage(props: Props) {
     .join(" ").replace(/\s+/g, " ");
   return (
     <div className="min-h-screen bg-[#fbfaf8] pb-20 text-[#302a23] md:pb-0">
-      <StructuredData data={productSchema(product, variant, description, category.title, shipping)} />
+      <StructuredData data={productSchema(product, variant, description, category.title, shipping, feedback)} />
       <StructuredData data={breadcrumbs(parent, { name: product.name, path: productPath(product) })} />
       <SiteHeader />
       <main className="[&_button]:cursor-pointer [&_button]:font-heading [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-4 [&_a]:focus-visible:outline-brand-gold-ink [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-offset-4 [&_button]:focus-visible:outline-brand-gold-ink [&_summary]:focus-visible:outline-2 [&_summary]:focus-visible:outline-brand-gold-ink">
@@ -66,7 +67,7 @@ export default async function ProductPage(props: Props) {
         </SiteContainer>
         <ProductGuide product={product} catalog={catalog} />
         {process.env.WOOCOMMERCE_URL && <SiteContainer>
-          <ProductReviews key={product.id} id={product.source.externalId} name={product.name} />
+          <ProductReviews key={product.id} id={product.source.externalId} name={product.name} feedback={feedback} />
         </SiteContainer>}
         <Suspense>
           <RelatedScarves products={relatedProducts(product, catalog).map(cardProduct)} />

@@ -6,6 +6,28 @@ import { createCatalogPool } from "./mysql-pool.mjs";
 const connection = globalThis as typeof globalThis & { scarfCatalogPool?: ReturnType<typeof createCatalogPool> };
 const database = () => (connection.scarfCatalogPool ??= createCatalogPool());
 
+// Only a successful, explicit opt-in creates a record. No emails or surnames.
+export async function saveReviewAttribution(productId: number, reviewId: number, name: string) {
+  await database().execute(`CREATE TABLE IF NOT EXISTS product_review_attribution (
+    product_id BIGINT UNSIGNED NOT NULL, review_id BIGINT UNSIGNED NOT NULL,
+    first_name VARCHAR(50) NOT NULL, consented_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (product_id, review_id)
+  ) CHARACTER SET utf8mb4`);
+  await database().execute(
+    "INSERT INTO product_review_attribution (product_id, review_id, first_name) VALUES (?, ?, ?)",
+    [productId, reviewId, name],
+  );
+}
+
+export async function reviewAttributions(productId: number, ids: number[]) {
+  if (!ids.length) return new Map<number, string>();
+  const [rows] = await database().execute<(RowDataPacket & { review_id: number; first_name: string })[]>(
+    `SELECT review_id, first_name FROM product_review_attribution
+     WHERE product_id = ? AND review_id IN (${ids.map(() => "?").join(",")})`, [productId, ...ids],
+  );
+  return new Map(rows.map(row => [Number(row.review_id), row.first_name]));
+}
+
 interface CatalogRow extends RowDataPacket {
   catalog: CollectionProduct | string;
 }
